@@ -2,484 +2,7 @@
     ViewData["Title"] = "Compounder/Pharmacist Dashboard";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-<style>
-    /* Clean Clinical Dashboard Styles for Compounder */
-    .dashboard-header {
-        background: #ffffff;
-        border-radius: var(--radius-md);
-        padding: 20px 24px;
-        margin-bottom: 20px;
-        border: 1px solid #e2e8f0;
-        box-shadow: var(--shadow-xs);
-    }
-
-    .dashboard-title {
-        color: #0f172a;
-        font-size: 20px;
-        font-weight: 600;
-        margin: 0;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .dashboard-subtitle {
-        color: var(--text-secondary);
-        font-size: 13px;
-        margin: 4px 0 0 30px;
-        font-weight: 400;
-    }
-
-    .breadcrumb-custom {
-        background: transparent;
-        padding: 0;
-        margin: 0 0 4px 30px;
-        font-size: 12.5px;
-    }
-
-        .breadcrumb-custom .breadcrumb-item a {
-            color: var(--text-secondary);
-            text-decoration: none;
-        }
-
-    /* Clean KPI Cards */
-    .kpi-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-xs);
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
-        height: 100%;
-        overflow: hidden;
-        position: relative;
-        cursor: pointer;
-        display: flex;
-        flex-direction: column;
-        border-top: 3px solid #cbd5e1;
-    }
-
-        .kpi-card:hover {
-            border-color: #cbd5e1;
-            box-shadow: var(--shadow-sm);
-        }
-
-        /* Subtle clinical top accent indicator per category */
-        .kpi-card[data-category="pending"] {
-            border-top-color: #0284c7;
-        }
-
-        .kpi-card[data-category="approved"] {
-            border-top-color: #16a34a;
-        }
-
-        .kpi-card[data-category="drafts"] {
-            border-top-color: #64748b;
-        }
-
-        .kpi-card[data-category="near-expiry"] {
-            border-top-color: #d97706;
-        }
-
-        .kpi-card[data-category="expired"] {
-            border-top-color: #dc2626;
-        }
-
-        .kpi-card[data-category="disposal"] {
-            border-top-color: #7c3aed;
-        }
-
-        .kpi-card[data-category="low-stock"] {
-            border-top-color: #ea580c;
-        }
-
-        .kpi-card[data-category="out-stock"] {
-            border-top-color: #e11d48;
-        }
-
-    .kpi-card-body {
-        padding: 16px 20px;
-        display: flex;
-        flex-direction: column;
-        height: 100%;
-        justify-content: space-between;
-    }
-
-    .kpi-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 10px;
-    }
-
-    .kpi-title {
-        font-size: 13px;
-        font-weight: 500;
-        color: #475569;
-        line-height: 1.35;
-        margin: 0;
-        text-align: left;
-        flex: 1;
-        padding-right: 8px;
-    }
-
-    .kpi-icon {
-        width: 34px;
-        height: 34px;
-        border-radius: var(--radius-sm);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 16px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        color: #475569;
-        transition: color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .kpi-card:hover .kpi-icon {
-        border-color: #cbd5e1;
-        color: #0f172a;
-    }
-
-    .kpi-value {
-        font-size: 28px;
-        font-weight: 600;
-        font-variant-numeric: tabular-nums;
-        color: #0f172a;
-        line-height: 1.1;
-        text-align: left;
-        display: flex;
-        align-items: center;
-        min-height: 32px;
-    }
-
-    /* Loading spinner in cards */
-    .kpi-value .loading-spinner {
-        width: 20px;
-        height: 20px;
-        border: 2px solid #e2e8f0;
-        border-top-color: #062f62;
-        margin: 0;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-    }
-
-    @@keyframes spin {
-        0% {
-            transform: rotate(0deg);
-        }
-
-        100% {
-            transform: rotate(360deg);
-        }
-    }
-
-    /* Controls Section */
-    .controls-section {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 12px;
-        padding: 20px;
-        margin-bottom: 24px;
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-
-    .controls-label {
-        color: var(--text-primary);
-        font-weight: 600;
-        font-size: 14px;
-        margin: 0;
-    }
-
-    .form-select-enhanced {
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 10px 16px;
-        font-weight: 500;
-        transition: all 0.2s ease;
-        background-position: right 12px center;
-        background-color: #ffffff;
-    }
-
-        .form-select-enhanced:focus {
-            border-color: var(--primary-blue);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-        }
-
-    /* Data Cards */
-    .data-card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 16px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
-        overflow: hidden;
-        transition: all 0.3s ease;
-    }
-
-        .data-card:hover {
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.06);
-            transform: translateY(-2px);
-        }
-
-    .data-card-header {
-        background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-        padding: 20px 24px;
-        border-bottom: 1px solid #e2e8f0;
-        font-weight: 600;
-        color: var(--text-primary);
-        font-size: 16px;
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-
-        .data-card-header i {
-            color: var(--primary-blue);
-            font-size: 18px;
-        }
-
-    /* Enhanced Table Styling */
-    .table.dataTable {
-        background: #ffffff !important;
-        border-collapse: separate !important;
-        border-spacing: 0 !important;
-        width: 100% !important;
-        margin: 0 !important;
-    }
-
-        .table.dataTable thead {
-            background: #ffffff !important;
-        }
-
-            .table.dataTable thead th {
-                background: #ffffff !important;
-                color: #64748b !important;
-                font-weight: 600 !important;
-                font-size: 12px !important;
-                text-transform: uppercase !important;
-                letter-spacing: 0.5px !important;
-                padding: 16px !important;
-                border: none !important;
-                border-bottom: 1px solid #e2e8f0 !important;
-                white-space: nowrap !important;
-            }
-
-        .table.dataTable tbody tr {
-            background: #ffffff !important;
-            border: none !important;
-            transition: all 0.2s ease !important;
-            cursor: pointer;
-        }
-
-            .table.dataTable tbody tr:hover {
-                background: #f8fafc !important;
-            }
-
-        .table.dataTable tbody td {
-            padding: 16px !important;
-            color: var(--text-primary) !important;
-            font-size: 14px !important;
-            font-weight: 400 !important;
-            line-height: 1.5 !important;
-            vertical-align: middle !important;
-            border: none !important;
-            border-bottom: 1px solid #f1f5f9 !important;
-        }
-
-            .table.dataTable tbody td:first-child {
-                font-weight: 600 !important;
-                color: var(--primary-blue) !important;
-            }
-
-    /* Status Badges */
-    .status-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: capitalize;
-        letter-spacing: 0.3px;
-    }
-
-        .status-badge.pending {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-
-        .status-badge.approved {
-            background: #d1fae5;
-            color: #065f46;
-        }
-
-        .status-badge.draft {
-            background: #ede9fe;
-            color: #5b21b6;
-        }
-
-        .status-badge.near-expiry {
-            background: #fef3c7;
-            color: #92400e;
-        }
-
-        .status-badge.expired {
-            background: #fecaca;
-            color: #991b1b;
-        }
-
-    /* Enhanced Modal Styling */
-    .modal-header-enhanced {
-        background: #ffffff;
-        border-bottom: 1px solid #e2e8f0;
-        padding: 20px 24px;
-    }
-
-    .modal-title-enhanced {
-        font-size: 18px;
-        font-weight: 600;
-        color: var(--text-primary);
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        margin: 0;
-    }
-
-        .modal-title-enhanced i {
-            color: var(--primary-blue);
-            font-size: 20px;
-        }
-
-    .modal-content {
-        background: #ffffff !important;
-        border: none !important;
-        border-radius: 16px !important;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
-    }
-
-    /* Alert System */
-    .alert-custom {
-        border: none;
-        border-radius: 12px;
-        padding: 16px 20px;
-        margin-bottom: 20px;
-        font-weight: 500;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    }
-
-        .alert-custom.alert-info {
-            background: #eff6ff;
-            color: #1e40af;
-            border-left: 4px solid #3b82f6;
-        }
-
-        .alert-custom.alert-warning {
-            background: #fefbf3;
-            color: #92400e;
-            border-left: 4px solid #f59e0b;
-        }
-
-        .alert-custom.alert-danger {
-            background: #fef2f2;
-            color: #991b1b;
-            border-left: 4px solid #ef4444;
-        }
-
-        .alert-custom.alert-success {
-            background: #f0fdf4;
-            color: #15803d;
-            border-left: 4px solid #10b981;
-        }
-
-    /* Loading States */
-    .loading-skeleton {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 40px;
-        color: #94a3b8;
-        font-style: italic;
-    }
-
-    .loading-spinner {
-        width: 20px;
-        height: 20px;
-        border: 2px solid #e2e8f0;
-        border-top: 2px solid var(--primary-blue);
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-        margin-right: 12px;
-    }
-
-    .empty-state {
-        text-align: center;
-        padding: 48px 24px;
-        color: #94a3b8;
-    }
-
-        .empty-state i {
-            font-size: 48px;
-            color: #e2e8f0;
-            margin-bottom: 16px;
-        }
-
-        .empty-state h6 {
-            color: #64748b;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .empty-state p {
-            font-size: 14px;
-            margin: 0;
-        }
-
-    /* Responsive Design for 8 Cards */
-    @@media (max-width: 768px) {
-        .dashboard-title {
-            font-size: 24px;
-        }
-
-        .dashboard-subtitle {
-            margin-left: 36px;
-            font-size: 14px;
-        }
-
-        .breadcrumb-custom {
-            margin-left: 36px;
-        }
-
-        .kpi-card-body {
-            padding: 16px;
-        }
-
-        .kpi-value {
-            font-size: 36px;
-        }
-
-        .controls-section {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 12px;
-        }
-    }
-
-    @@media (min-width: 1200px) {
-        .row.g-4.mb-4 .col-12.col-sm-6.col-md-4.col-lg-3 {
-            flex: 0 0 25% !important;
-            max-width: 25% !important;
-        }
-    }
-
-    /* Click feedback */
-    .kpi-card:active {
-        transform: translateY(-1px);
-        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
-    }
-</style>
+<link href="~/css/dashboard.css" rel="stylesheet" asp-append-version="true" />
 
 <!-- Alert Container -->
 <div id="alertContainer"></div>
@@ -501,8 +24,8 @@
 
 <div class="container-fluid">
     <!-- Enhanced KPI Tiles - 8 Cards -->
-    <div class="row g-4 mb-4" id="kpi-tiles">
-        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="row g-3 mb-3" id="kpi-tiles">
+        <div class="col-6 col-md-4 col-lg-3">
             <div class="kpi-card" data-category="pending" id="btn-view-pending">
                 <div class="kpi-card-body">
                     <div class="kpi-header">
@@ -518,7 +41,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <div class="col-6 col-md-4 col-lg-3">
             <div class="kpi-card" data-category="approved" id="btn-view-await">
                 <div class="kpi-card-body">
                     <div class="kpi-header">
@@ -534,7 +57,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <div class="col-6 col-md-4 col-lg-3">
             <div class="kpi-card" data-category="drafts" id="btn-view-drafts">
                 <div class="kpi-card-body">
                     <div class="kpi-header">
@@ -550,7 +73,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <div class="col-6 col-md-4 col-lg-3">
             <div class="kpi-card" data-category="near-expiry" id="btn-view-near">
                 <div class="kpi-card-body">
                     <div class="kpi-header">
@@ -566,7 +89,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <div class="col-6 col-md-4 col-lg-3">
             <div class="kpi-card" data-category="expired" id="btn-view-expired">
                 <div class="kpi-card-body">
                     <div class="kpi-header">
@@ -582,7 +105,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <div class="col-6 col-md-4 col-lg-3">
             <div class="kpi-card" data-category="disposal" id="btn-view-exp-disposal">
                 <div class="kpi-card-body">
                     <div class="kpi-header">
@@ -598,7 +121,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <div class="col-6 col-md-4 col-lg-3">
             <div class="kpi-card" data-category="low-stock" id="btn-view-low">
                 <div class="kpi-card-body">
                     <div class="kpi-header">
@@ -614,7 +137,7 @@
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <div class="col-6 col-md-4 col-lg-3">
             <div class="kpi-card" data-category="out-stock" id="btn-view-oos">
                 <div class="kpi-card-body">
                     <div class="kpi-header">
@@ -658,7 +181,7 @@
     </div>
 
     <!-- Enhanced Data Tables -->
-    <div class="row g-4">
+    <div class="row g-3">
         <div class="col-lg-6">
             <div class="data-card">
                 <div class="data-card-header">
@@ -1037,7 +560,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="modalDetailsLabel">
-                    <i class="fas fa-info-circle"></i> Expired Medicine Details
+                    <i class="bi bi-info-circle"></i> Expired Medicine Details
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
