@@ -28,12 +28,12 @@
         <div class="card-body">
             <form class="row g-3" id="frm-filter">
                 <div class="col-md-3">
-                    <label class="form-label">Pivot Date</label>
+                    <label for="pivot" class="form-label">Pivot Date</label>
                     <input type="date" class="form-control" id="pivot" />
                     <div class="form-text">Choose any date (past or future). Window starts from this date.</div>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Window</label>
+                    <label for="months" class="form-label">Window</label>
                     <select class="form-select" id="months">
                         <option value="1" selected>Next 1 month</option>
                         <option value="2">Next 2 months</option>
@@ -41,7 +41,7 @@
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Scope</label>
+                    <label for="scope" class="form-label">Scope</label>
                     <select class="form-select" id="scope">
                         <option value="Both" selected>Both (Store + Compounder)</option>
                         <option value="Store">Store only</option>

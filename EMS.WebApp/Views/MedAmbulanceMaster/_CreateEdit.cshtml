@@ -37,7 +37,7 @@
     <!-- Vehicle Number and Provider Row -->
     <div class="row mb-4">
         <div class="col-md-6">
-            <label asp-for="vehicle_no" class="form-label form-label-master">
+            <label for="vehicleNoInput" asp-for="vehicle_no" class="form-label form-label-master">
                 <i class="bi bi-truck"></i>
                 @Html.DisplayNameFor(m => m.vehicle_no) <span class="text-danger">*</span>
             </label>
@@ -49,7 +49,7 @@
         </div>
 
         <div class="col-md-6">
-            <label asp-for="provider" class="form-label form-label-master">
+            <label for="providerInput" asp-for="provider" class="form-label form-label-master">
                 <i class="bi bi-building"></i>
                 @Html.DisplayNameFor(m => m.provider) <span class="text-danger">*</span>
             </label>
@@ -64,7 +64,7 @@
     <!-- Vehicle Type and Max Capacity Row -->
     <div class="row mb-4">
         <div class="col-md-6">
-            <label asp-for="vehicle_type" class="form-label form-label-master">
+            <label for="vehicleTypeInput" asp-for="vehicle_type" class="form-label form-label-master">
                 <i class="bi bi-tag"></i>
                 @Html.DisplayNameFor(m => m.vehicle_type)
             </label>
@@ -76,7 +76,7 @@
         </div>
 
         <div class="col-md-6">
-            <label asp-for="max_capacity" class="form-label form-label-master">
+            <label for="maxCapacityInput" asp-for="max_capacity" class="form-label form-label-master">
                 <i class="bi bi-people"></i>
                 @Html.DisplayNameFor(m => m.max_capacity) <span class="text-danger">*</span>
             </label>

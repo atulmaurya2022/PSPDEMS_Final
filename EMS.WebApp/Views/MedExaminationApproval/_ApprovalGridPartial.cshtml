@@ -6,7 +6,7 @@
             <thead>
                 <tr>
                     <th style="width: 50px;">
-                        <input type="checkbox" id="selectAll" class="form-check-input" />
+                        <input aria-label="Select all records" type="checkbox" id="selectAll" class="form-check-input" />
                     </th>
                     <th>Status</th>
                     <th>Employee No</th>
@@ -24,7 +24,7 @@
                     {
                         <tr>
                             <td>
-                                <input type="checkbox" class="form-check-input approval-checkbox"
+                                <input aria-label="Select this record" type="checkbox" class="form-check-input approval-checkbox"
                                        value="@item.ApprovalId"
                                        data-emp-no="@item.EmployeeNo"
                                        data-emp-name="@item.EmployeeName" />
@@ -104,6 +104,10 @@
 </div>
 
 <script>
+    // Runs at once when this partial is loaded by AJAX; waits for jQuery when it is rendered with the page
+    (function (init) {
+        if (window.jQuery) { init(); } else { document.addEventListener('DOMContentLoaded', init); }
+    })(function () {
     $(document).ready(function() {
         // Update selected count when checkboxes change
         function updateSelectedCount() {
@@ -112,7 +116,7 @@
         }
 
         // Update selected count on checkbox changes
-        $(document).on('change', '.approval-checkbox, #selectAll', function() {
+        $(document).off('change.approvalGrid').on('change.approvalGrid', '.approval-checkbox, #selectAll', function() {
             updateSelectedCount();
         });
 
@@ -142,7 +146,10 @@
         });
 
         // Keyboard navigation
-        $(document).on('keydown', function(e) {
+        $(document).off('keydown.approvalGrid').on('keydown.approvalGrid', function(e) {
+            // leave Ctrl+A and Escape alone while someone is typing or a popup is open
+            if ($(e.target).is('input:not([type=checkbox]), textarea, select') || $('.modal.show').length) return;
+
             // Ctrl+A to select all
             if (e.ctrlKey && e.key === 'a') {
                 e.preventDefault();
@@ -161,5 +168,6 @@
             checkbox.prop('checked', !checkbox.prop('checked'));
             checkbox.trigger('change');
         });
+    });
     });
 </script>

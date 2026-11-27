@@ -458,3 +458,13 @@ body .indent-modal #tblMedIndent tbody .select2-container {
     color: var(--ems-text);
     overflow-wrap: anywhere;
 }
+
+/* ---------- Long stored values shown in popups ---------- */
+body .modal-body pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+body .modal-body :is(table th, table td) {
+    overflow-wrap: break-word;
+}

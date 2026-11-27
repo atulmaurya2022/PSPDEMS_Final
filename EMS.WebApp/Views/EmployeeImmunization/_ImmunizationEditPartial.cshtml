@@ -143,13 +143,13 @@
 
             <div class="row">
                 <div class="col-md-6">
-                    <label class="form-label">Name of Patient <span class="text-danger">*</span></label>
+                    <label for="EditPatientName" class="form-label">Name of Patient <span class="text-danger">*</span></label>
                     <input asp-for="PatientName" class="form-control" id="EditPatientName" readonly />
                     <span asp-validation-for="PatientName" class="text-danger"></span>
                 </div>
 
                 <div class="col-md-6">
-                    <label asp-for="Relationship" class="form-label">Relationship</label>
+                    <label for="EditRelationship" asp-for="Relationship" class="form-label">Relationship</label>
                     <input asp-for="Relationship" class="form-control" id="EditRelationship" readonly />
                     <span asp-validation-for="Relationship" class="text-danger"></span>
                 </div>
@@ -167,7 +167,7 @@
 
             <div class="row g-3 mt-0">
                 <div class="col-12 col-sm-6 col-md-4 col-xl-2">
-                    <label asp-for="Dose1Date" class="form-label dose-label">
+                    <label for="EditDose1Date" asp-for="Dose1Date" class="form-label dose-label">
                         1st Dose
                         <span id="editDose1Badge" class="badge" style="display: none;"></span>
                     </label>
@@ -176,7 +176,7 @@
                 </div>
 
                 <div class="col-12 col-sm-6 col-md-4 col-xl-2">
-                    <label asp-for="Dose2Date" class="form-label dose-label">
+                    <label for="EditDose2Date" asp-for="Dose2Date" class="form-label dose-label">
                         2nd Dose
                         <span id="editDose2Badge" class="badge" style="display: none;"></span>
                     </label>
@@ -185,7 +185,7 @@
                 </div>
 
                 <div class="col-12 col-sm-6 col-md-4 col-xl-2">
-                    <label asp-for="Dose3Date" class="form-label dose-label">
+                    <label for="EditDose3Date" asp-for="Dose3Date" class="form-label dose-label">
                         3rd Dose
                         <span id="editDose3Badge" class="badge" style="display: none;"></span>
                     </label>
@@ -194,7 +194,7 @@
                 </div>
 
                 <div class="col-12 col-sm-6 col-md-4 col-xl-2">
-                    <label asp-for="Dose4Date" class="form-label dose-label">
+                    <label for="EditDose4Date" asp-for="Dose4Date" class="form-label dose-label">
                         4th Dose
                         <span id="editDose4Badge" class="badge" style="display: none;"></span>
                     </label>
@@ -203,7 +203,7 @@
                 </div>
 
                 <div class="col-12 col-sm-6 col-md-4 col-xl-2">
-                    <label asp-for="Dose5Date" class="form-label dose-label">
+                    <label for="EditDose5Date" asp-for="Dose5Date" class="form-label dose-label">
                         5th Dose
                         <span id="editDose5Badge" class="badge" style="display: none;"></span>
                     </label>
@@ -212,7 +212,7 @@
                 </div>
 
                 <div class="col-12 col-sm-6 col-md-4 col-xl-2">
-                    <label asp-for="BoosterDoseDate" class="form-label dose-label">
+                    <label for="EditBoosterDoseDate" asp-for="BoosterDoseDate" class="form-label dose-label">
                         Booster Dose
                         <span id="editDose6Badge" class="badge" style="display: none;"></span>
                     </label>
@@ -223,7 +223,7 @@
 
             <div class="row g-3 mt-0">
                 <div class="col-md-12">
-                    <label asp-for="Remarks" class="form-label">Remarks</label>
+                    <label for="EditRemarks" asp-for="Remarks" class="form-label">Remarks</label>
                     <textarea asp-for="Remarks" class="form-control" rows="2" id="EditRemarks"></textarea>
                     <span asp-validation-for="Remarks" class="text-danger"></span>
                 </div>

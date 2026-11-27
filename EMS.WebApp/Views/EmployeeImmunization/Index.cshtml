@@ -677,9 +677,6 @@
                 minLength: 1
             });
 
-            window.checkForExistingRecord = checkForExistingRecord;
-            window.loadExistingRecordData = loadExistingRecordData;
-
             function showAlert(type, message) {
                 const alertClass = type === 'success' ? 'alert-success' : type === 'info' ? 'alert-info' : 'alert-danger';
                 const alertId = 'alert-' + Date.now();

@@ -37,7 +37,7 @@
     <!-- Disease Name Row -->
     <div class="row mb-4">
         <div class="col-md-12">
-            <label asp-for="DiseaseName" class="form-label form-label-master">
+            <label for="diseaseNameInput" asp-for="DiseaseName" class="form-label form-label-master">
                 Disease Name <span class="text-danger">*</span>
             </label>
             <input asp-for="DiseaseName" class="form-control form-control-master" id="diseaseNameInput" maxlength="120" placeholder="Enter disease name" />
@@ -51,7 +51,7 @@
     <!-- Description Row -->
     <div class="row mb-4">
         <div class="col-md-12">
-            <label asp-for="DiseaseDesc" class="form-label form-label-master">
+            <label for="diseaseDescTextarea" asp-for="DiseaseDesc" class="form-label form-label-master">
                 Description
             </label>
             <textarea asp-for="DiseaseDesc" class="form-control form-control-master" rows="4" id="diseaseDescTextarea" maxlength="250" placeholder="Enter disease description (optional)"></textarea>

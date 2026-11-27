@@ -12,24 +12,24 @@
             <div class="timeline-item">
                 <div class="timeline-marker">
                     @{
-                        var iconClass = "fas fa-circle";
+                        var iconClass = "bi bi-circle-fill";
                         var colorClass = "text-secondary";
                         switch (audit.ActionType)
                         {
                             case "CREATE":
-                                iconClass = "fas fa-plus-circle";
+                                iconClass = "bi bi-plus-circle";
                                 colorClass = "text-success";
                                 break;
                             case "UPDATE":
-                                iconClass = "fas fa-edit";
+                                iconClass = "bi bi-pencil";
                                 colorClass = "text-warning";
                                 break;
                             case "DELETE":
-                                iconClass = "fas fa-trash";
+                                iconClass = "bi bi-trash";
                                 colorClass = "text-danger";
                                 break;
                             case "VIEW":
-                                iconClass = "fas fa-eye";
+                                iconClass = "bi bi-eye";
                                 colorClass = "text-info";
                                 break;
                         }
@@ -40,7 +40,7 @@
                     <div class="card">
                         <div class="card-header">
                             <div class="d-flex justify-content-between">
-                                <span class="badge @(audit.ActionType == "CREATE" ? "badge-success" : audit.ActionType == "UPDATE" ? "badge-warning" : audit.ActionType == "DELETE" ? "badge-danger" : "badge-info")">
+                                <span class="badge @(audit.ActionType == "CREATE" ? "text-bg-success" : audit.ActionType == "UPDATE" ? "text-bg-warning" : audit.ActionType == "DELETE" ? "text-bg-danger" : "text-bg-info")">
                                     @audit.ActionType
                                 </span>
                                 <small class="text-muted">@audit.Timestamp.ToString("yyyy-MM-dd HH:mm:ss")</small>
@@ -84,7 +84,7 @@
 else
 {
     <div class="alert alert-info">
-        <i class="fas fa-info-circle"></i> No audit history found for this record.
+        <i class="bi bi-info-circle"></i> No audit history found for this record.
     </div>
 }
 

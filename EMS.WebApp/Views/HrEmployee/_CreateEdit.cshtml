@@ -37,7 +37,7 @@
     <!-- First Row: Employee ID, Name, DOB -->
     <div class="row mb-4">
         <div class="col-md-4">
-            <label asp-for="emp_id" class="form-label form-label-master">
+            <label for="empIdInput" asp-for="emp_id" class="form-label form-label-master">
                 Employee ID <span class="text-danger">*</span>
             </label>
             <input asp-for="emp_id" class="form-control form-control-master" id="empIdInput" maxlength="20" placeholder="Enter employee ID" />
@@ -47,7 +47,7 @@
             </div>
         </div>
         <div class="col-md-4">
-            <label asp-for="emp_name" class="form-label form-label-master">
+            <label for="empNameInput" asp-for="emp_name" class="form-label form-label-master">
                 Employee Name <span class="text-danger">*</span>
             </label>
             <input asp-for="emp_name" class="form-control form-control-master" id="empNameInput" maxlength="100" placeholder="Enter employee name" />
@@ -57,7 +57,7 @@
             </div>
         </div>
         <div class="col-md-4">
-            <label asp-for="emp_DOB" class="form-label form-label-master">
+            <label for="empDOBInput" asp-for="emp_DOB" class="form-label form-label-master">
                 Date of Birth
             </label>
             <input asp-for="emp_DOB" type="date" class="form-control form-control-master" id="empDOBInput" />
@@ -71,7 +71,7 @@
     <!-- Second Row: Gender, Grade, Department -->
     <div class="row mb-4">
         <div class="col-md-4">
-            <label asp-for="emp_Gender" class="form-label form-label-master">
+            <label for="empGenderInput" asp-for="emp_Gender" class="form-label form-label-master">
                 Gender <span class="text-danger">*</span>
             </label>
             <select asp-for="emp_Gender" class="form-select form-control-master" id="empGenderInput">
@@ -86,7 +86,7 @@
             </div>
         </div>
         <div class="col-md-4">
-            <label asp-for="emp_Grade" class="form-label form-label-master">
+            <label for="empGradeInput" asp-for="emp_Grade" class="form-label form-label-master">
                 Grade <span class="text-danger">*</span>
             </label>
             <input asp-for="emp_Grade" class="form-control form-control-master" id="empGradeInput" maxlength="10" placeholder="Enter employee grade" />
@@ -96,7 +96,7 @@
             </div>
         </div>
         <div class="col-md-4">
-            <label asp-for="dept_id" class="form-label form-label-master">
+            <label for="deptIdInput" asp-for="dept_id" class="form-label form-label-master">
                 Department <span class="text-danger">*</span>
             </label>
             <select asp-for="dept_id" class="form-select form-control-master" asp-items="ViewBag.OrgDepartmentList" id="deptIdInput">
@@ -112,7 +112,7 @@
     <!-- Third Row: Plant, Employee Category, Blood Group -->
     <div class="row mb-4">
         <div class="col-md-4">
-            <label asp-for="plant_id" class="form-label form-label-master">
+            <label for="plantIdInput" asp-for="plant_id" class="form-label form-label-master">
                 Plant <span class="text-danger">*</span>
             </label>
             <select asp-for="plant_id" class="form-select form-control-master" asp-items="ViewBag.OrgPlantList" id="plantIdInput">
@@ -124,7 +124,7 @@
             </div>
         </div>
         <div class="col-md-4">
-            <label asp-for="emp_category_id" class="form-label form-label-master">
+            <label for="empCategoryIdInput" asp-for="emp_category_id" class="form-label form-label-master">
                 Employee Category <span class="text-danger">*</span>
             </label>
             <select asp-for="emp_category_id" class="form-select form-control-master" asp-items="ViewBag.OrgEmployeeCategoryList" id="empCategoryIdInput">
@@ -136,7 +136,7 @@
             </div>
         </div>
         <div class="col-md-4">
-            <label asp-for="emp_blood_Group" class="form-label form-label-master">
+            <label for="empBloodGroupInput" asp-for="emp_blood_Group" class="form-label form-label-master">
                 Blood Group
             </label>
             <select asp-for="emp_blood_Group" class="form-select form-control-master" id="empBloodGroupInput">
@@ -160,7 +160,7 @@
     <!-- Fourth Row: Marital Status -->
     <div class="row mb-4">
         <div class="col-md-4">
-            <label asp-for="marital_status" class="form-label form-label-master">
+            <label for="maritalStatusInput" asp-for="marital_status" class="form-label form-label-master">
                 Marital Status
             </label>
             <select asp-for="marital_status" class="form-select form-control-master" id="maritalStatusInput">

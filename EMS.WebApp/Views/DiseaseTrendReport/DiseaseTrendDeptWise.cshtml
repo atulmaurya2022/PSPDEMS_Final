@@ -30,19 +30,19 @@
         <div class="row g-3 align-items-end">
             <!-- Date Range -->
             <div class="col-xl-4 col-lg-5 col-md-6">
-                <label class="control-label mb-1 fw-semibold">
+                <label for="fromDate" class="control-label mb-1 fw-semibold">
                     <i class="bi bi-calendar-range me-2 text-primary"></i>Date Range
                 </label>
                 <div class="date-range-inputs d-flex align-items-center gap-2">
-                    <input type="date" class="form-control form-control-enhanced" id="fromDate" />
+                    <input aria-label="From date" type="date" class="form-control form-control-enhanced" id="fromDate" />
                     <span class="date-separator text-muted font-weight-medium">to</span>
-                    <input type="date" class="form-control form-control-enhanced" id="toDate" />
+                    <input aria-label="To date" type="date" class="form-control form-control-enhanced" id="toDate" />
                 </div>
             </div>
 
             <!-- Department -->
             <div class="col-xl-2 col-lg-3 col-md-6">
-                <label class="control-label mb-1 fw-semibold">
+                <label for="departmentFilter" class="control-label mb-1 fw-semibold">
                     <i class="bi bi-building me-2 text-primary"></i>Department
                 </label>
                 <select class="form-select form-control-enhanced w-100" id="departmentFilter">
@@ -52,7 +52,7 @@
 
             <!-- Disease -->
             <div class="col-xl-3 col-lg-4 col-md-6">
-                <label class="control-label mb-1 fw-semibold">
+                <label for="diseaseFilter" class="control-label mb-1 fw-semibold">
                     <i class="bi bi-heart-pulse me-2 text-primary"></i>Disease
                 </label>
                 <select class="form-select form-control-enhanced select2-disease w-100" id="diseaseFilter" multiple="multiple">
@@ -61,7 +61,7 @@
 
             <!-- Employee Type -->
             <div class="col-xl-3 col-lg-4 col-md-6">
-                <label class="control-label mb-1 fw-semibold">
+                <label for="employeeTypeFilter" class="control-label mb-1 fw-semibold">
                     <i class="bi bi-person-badge me-2 text-primary"></i>Employee Type
                 </label>
                 <select class="form-select form-control-enhanced w-100" id="employeeTypeFilter">
@@ -189,9 +189,9 @@
         <div class="search-wrapper">
             <div class="search-input-group">
                 <i class="bi bi-search search-icon"></i>
-                <input type="text" class="form-control search-input-enhanced" id="searchInput"
+                <input aria-label="Search by disease name, department" type="text" class="form-control search-input-enhanced" id="searchInput"
                        placeholder="Search by disease name, department...">
-                <button type="button" class="btn btn-clear" onclick="clearSearch()">
+                <button aria-label="Clear search" type="button" class="btn btn-clear" onclick="clearSearch()">
                     <i class="bi bi-x"></i>
                 </button>
             </div>

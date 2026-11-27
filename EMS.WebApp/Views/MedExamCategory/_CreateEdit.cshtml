@@ -36,7 +36,7 @@
     <!-- First Row: Category Name and Years -->
     <div class="row mb-4">
         <div class="col-md-6">
-            <label asp-for="CatName" class="form-label form-label-master">
+            <label for="catNameInput" asp-for="CatName" class="form-label form-label-master">
                 <i class="bi bi-calendar2-check"></i>
                 Medical Exam Category <span class="text-danger">*</span>
             </label>
@@ -48,7 +48,7 @@
         </div>
 
         <div class="col-md-6">
-            <label asp-for="YearsFreq" class="form-label form-label-master">
+            <label for="yearsFreqInput" asp-for="YearsFreq" class="form-label form-label-master">
                 <i class="bi bi-arrow-repeat"></i>
                 Years Frequency <span class="text-danger">*</span>
             </label>
@@ -63,7 +63,7 @@
     <!-- Second Row: Annually Rule and Medical Criteria -->
     <div class="row mb-4">
         <div class="col-md-6">
-            <label asp-for="AnnuallyRule" class="form-label form-label-master">
+            <label for="annuallyRuleSelect" asp-for="AnnuallyRule" class="form-label form-label-master">
                 <i class="bi bi-calendar3"></i>
                 Annually Rule <span class="text-danger">*</span>
             </label>
@@ -80,7 +80,7 @@
         </div>
 
         <div class="col-md-6">
-            <label asp-for="criteria_id" class="form-label form-label-master">
+            <label for="criteriaSelect" asp-for="criteria_id" class="form-label form-label-master">
                 <i class="bi bi-list-check"></i>
                 Medical Criteria <span class="text-danger">*</span>
             </label>
@@ -102,7 +102,7 @@
             </label>
 
             <!-- Selected months display -->
-            <input asp-for="MonthsSched" id="monthsSchedInput" type="text" class="form-control form-control-master mb-3" placeholder="Selected months will appear here" readonly style="background-color: var(--bg-secondary);" />
+            <input asp-for="MonthsSched" id="monthsSchedInput" aria-label="Selected months" type="text" class="form-control form-control-master mb-3" placeholder="Selected months will appear here" readonly style="background-color: var(--bg-secondary);" />
 
             <!-- Month selection grid -->
             <div class="border rounded-3 p-3" style="background: var(--bg-light);">
@@ -217,7 +217,7 @@
     <!-- Fourth Row: Remarks -->
     <div class="row mb-4">
         <div class="col-md-12">
-            <label asp-for="Remarks" class="form-label form-label-master">
+            <label for="remarksTextarea" asp-for="Remarks" class="form-label form-label-master">
                 <i class="bi bi-chat-square-text"></i>
                 Remarks
             </label>

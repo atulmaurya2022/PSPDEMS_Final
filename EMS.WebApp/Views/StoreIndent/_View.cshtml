@@ -332,7 +332,7 @@ else
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Edit Medicine Item</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button aria-label="Close" type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="card-body">
@@ -342,22 +342,22 @@ else
                         <!-- Medicine Details (Read-only) -->
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label class="form-label">Medicine Name</label>
+                                <label for="editMedicineName" class="form-label">Medicine Name</label>
                                 <input type="text" class="form-control" id="editMedicineName" readonly />
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Company Name</label>
+                                <label for="editCompanyName" class="form-label">Company Name</label>
                                 <input type="text" class="form-control" id="editCompanyName" readonly />
                             </div>
                         </div>
 
                         <div class="row mb-3">
                             <div class="col-md-4">
-                                <label class="form-label">Vendor Code</label>
+                                <label for="editVendorCode" class="form-label">Vendor Code</label>
                                 <input type="text" class="form-control" id="editVendorCode" readonly />
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">Raised Qty</label>
+                                <label for="editRaisedQty" class="form-label">Raised Qty</label>
                                 <input type="number" class="form-control" id="editRaisedQty" readonly />
                             </div>
                         </div>
@@ -365,29 +365,29 @@ else
                         <!-- Editable Fields -->
                         <div class="row mb-3">
                             <div class="col-md-4">
-                                <label class="form-label">Received Qty</label>
+                                <label for="editReceivedQty" class="form-label">Received Qty</label>
                                 <input type="number" class="form-control" id="editReceivedQty" min="0" />
                                 <div class="invalid-feedback"></div>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">Unit Price</label>
+                                <label for="editUnitPrice" class="form-label">Unit Price</label>
                                 <input type="number" class="form-control" id="editUnitPrice" min="0" step="0.01" />
                                 <div class="invalid-feedback"></div>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">Total Amount</label>
+                                <label for="editTotalAmount" class="form-label">Total Amount</label>
                                 <input type="text" class="form-control" id="editTotalAmount" readonly />
                             </div>
                         </div>
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label class="form-label">Batch No</label>
+                                <label for="editBatchNo" class="form-label">Batch No</label>
                                 <input type="text" class="form-control" id="editBatchNo" maxlength="50" />
                                 <div class="invalid-feedback"></div>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Expiry Date</label>
+                                <label for="editExpiryDate" class="form-label">Expiry Date</label>
                                 <input type="date" class="form-control" id="editExpiryDate" />
                                 <div class="invalid-feedback"></div>
                             </div>
@@ -396,7 +396,7 @@ else
                         <!-- Reason for Edit -->
                         <div class="row mb-3">
                             <div class="col-12">
-                                <label class="form-label">Reason for Edit <span class="text-danger">*</span></label>
+                                <label for="editReason" class="form-label">Reason for Edit <span class="text-danger">*</span></label>
                                 <textarea class="form-control" id="editReason" rows="3"
                                           placeholder="Please provide a reason for editing this item..." required></textarea>
                                 <div class="invalid-feedback"></div>

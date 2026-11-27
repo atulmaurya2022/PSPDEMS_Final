@@ -34,22 +34,22 @@
 <div class="row mb-3">
     <div class="col-md-6">
         <label class="form-label">Indent ID</label>
-        <input class="form-control rounded-2" value="@Model.IndentId" readonly />
+        <input aria-label="Indent ID" class="form-control rounded-2" value="@Model.IndentId" readonly />
     </div>
     <div class="col-md-6">
         <label class="form-label">Indent Type</label>
-        <input class="form-control rounded-2" value="@Model.IndentType" readonly />
+        <input aria-label="Indent Type" class="form-control rounded-2" value="@Model.IndentType" readonly />
     </div>
 </div>
 
 <div class="row mb-3">
     <div class="col-md-6">
         <label class="form-label">Indent Date</label>
-        <input class="form-control rounded-2" value="@Model.IndentDate.ToString("dd/MM/yyyy")" readonly />
+        <input aria-label="Indent Date" class="form-control rounded-2" value="@Model.IndentDate.ToString("dd/MM/yyyy")" readonly />
     </div>
     <div class="col-md-6">
         <label class="form-label">Created By</label>
-        <input class="form-control rounded-2" value="@(Model.CreatedBy ?? "N/A")" readonly />
+        <input aria-label="Created By" class="form-control rounded-2" value="@(Model.CreatedBy ?? "N/A")" readonly />
     </div>
 </div>
 
@@ -145,7 +145,7 @@
 </form>
 
 <!-- Select2 JS -->
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="~/js/select2.min.js"></script>
 
 <script>
     $(document).ready(function() {

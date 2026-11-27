@@ -36,7 +36,7 @@
     <!-- Medicine Information Section -->
     <div class="row mb-4">
         <div class="col-md-6">
-            <label asp-for="MedItemName" class="form-label form-label-master">
+            <label for="medItemNameInput" asp-for="MedItemName" class="form-label form-label-master">
                 @Html.DisplayNameFor(m => m.MedItemName)
                 <span class="text-danger">*</span>
             </label>
@@ -48,7 +48,7 @@
         </div>
 
         <div class="col-md-6">
-            <label asp-for="BaseId" class="form-label form-label-master">
+            <label for="baseIdInput" asp-for="BaseId" class="form-label form-label-master">
                 @Html.DisplayNameFor(m => m.BaseId)
                @*  <span class="text-danger">*</span> *@
             </label>
@@ -61,7 +61,7 @@
 
     <div class="row mb-4">
         <div class="col-md-6">
-            <label asp-for="CompanyName" class="form-label form-label-master">
+            <label for="companyNameInput" asp-for="CompanyName" class="form-label form-label-master">
                 @Html.DisplayNameFor(m => m.CompanyName)
             </label>
             <input asp-for="CompanyName" class="form-control form-control-master" id="companyNameInput" maxlength="120" placeholder="Enter company name (optional)" />
@@ -72,7 +72,7 @@
         </div>
 
         <div class="col-md-6">
-            <label asp-for="ReorderLimit" class="form-label form-label-master">
+            <label for="reorderLimitInput" asp-for="ReorderLimit" class="form-label form-label-master">
                 @Html.DisplayNameFor(m => m.ReorderLimit)
                 <span class="text-danger">*</span>
             </label>

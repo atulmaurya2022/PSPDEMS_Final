@@ -113,19 +113,19 @@
 
     <!-- Enhanced Controls Section -->
     <div class="controls-section flex-wrap gap-3">
-        <label class="controls-label">
+        <label for="dash-from-date" class="controls-label">
             <i class="bi bi-calendar-range me-2"></i>
             Indent Date Range:
         </label>
-        <input type="date" id="dash-from-date" class="form-control form-select-enhanced" style="width:160px;" />
+        <input aria-label="From date" type="date" id="dash-from-date" class="form-control form-select-enhanced" style="width:160px;" />
         <span class="text-muted fw-semibold">to</span>
-        <input type="date" id="dash-to-date" class="form-control form-select-enhanced" style="width:160px;" />
+        <input aria-label="To date" type="date" id="dash-to-date" class="form-control form-select-enhanced" style="width:160px;" />
         <div class="vr mx-1 d-none d-md-block" style="height:32px;align-self:center;"></div>
-        <label class="controls-label">
+        <label for="near-days" class="controls-label">
             <i class="bi bi-funnel me-2"></i>
             Near-Expiry Window:
         </label>
-        <select id="near-days" class="form-select form-select-enhanced" style="width:140px;">
+        <select aria-label="Near-expiry window" id="near-days" class="form-select form-select-enhanced" style="width:140px;">
             <option value="7">7 days</option>
             <option value="15">15 days</option>
             <option selected value="30">30 days</option>
@@ -405,7 +405,7 @@
         <div class="modal-content glass">
             <div class="modal-header">
                 <h5 class="modal-title"></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button aria-label="Close" type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body" id="modalBody"></div>
         </div>
@@ -441,7 +441,7 @@
         <div class="modal-content glass p-3">
             <div class="modal-header border-0 pb-0">
                 <h5 class="modal-title">View Prescription Details</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <button aria-label="Close" type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <!-- Loading state -->

@@ -4,22 +4,20 @@
     Layout = "_Layout";
 }
 
-<div class="container mt-4 mb-5">
+<link href="~/css/master-common.css" rel="stylesheet" />
+
+<div class="container mt-4 mb-5 indent-page">
     <div class="row justify-content-center">
         <div class="col-lg-9 col-md-11">
-            <!-- Header Card -->
-            <div class="card shadow-sm border-0 mb-4">
-                <div class="card-body bg-primary text-white rounded p-4">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <div>
-                            <h3 class="mb-1"><i class="bi bi-shield-lock me-2"></i>Connection String Encryption Utility</h3>
-                            <p class="mb-0 text-white-50">Encrypt, verify, and test database connection strings using AES-256-GCM authenticated encryption.</p>
-                        </div>
-                        <div>
-                            <span class="badge bg-light text-primary fs-6 px-3 py-2">AES-256-GCM</span>
-                        </div>
-                    </div>
-                </div>
+            <div class="master-header">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-master">
+                        <li class="breadcrumb-item">Home</li>
+                        <li class="breadcrumb-item active" aria-current="page">Connection String Encryption Utility</li>
+                    </ol>
+                </nav>
+                <h1 class="master-title"><i class="bi bi-shield-lock"></i> Connection String Encryption Utility</h1>
+                <p class="master-subtitle">Encrypt, verify and test database connection strings using AES-256-GCM authenticated encryption.</p>
             </div>
 
             <!-- Input Form Card -->

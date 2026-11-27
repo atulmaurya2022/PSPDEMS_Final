@@ -41,15 +41,15 @@
                 <div class="filter-controls date-filter-group">
                     <div class="date-inputs">
                         <div class="date-input-wrapper">
-                            <label class="date-label">From Date</label>
-                            <input type="date" class="form-control date-input" id="fromDate" />
+                            <label for="fromDate" class="date-label">From Date</label>
+                            <input aria-label="From date" type="date" class="form-control date-input" id="fromDate" />
                         </div>
                         <div class="date-separator">
                             <i class="bi bi-arrow-right"></i>
                         </div>
                         <div class="date-input-wrapper">
-                            <label class="date-label">To Date</label>
-                            <input type="date" class="form-control date-input" id="toDate" />
+                            <label for="toDate" class="date-label">To Date</label>
+                            <input aria-label="To date" type="date" class="form-control date-input" id="toDate" />
                         </div>
                     </div>
                     <div class="date-buttons">
@@ -222,9 +222,9 @@
         <div class="search-wrapper">
             <div class="search-input-group">
                 <i class="bi bi-search search-icon"></i>
-                <input type="text" class="form-control search-input-enhanced" id="searchInput"
+                <input aria-label="Search by medicine name" type="text" class="form-control search-input-enhanced" id="searchInput"
                        placeholder="Search by medicine name...">
-                <button type="button" class="btn btn-clear" onclick="clearSearch()">
+                <button aria-label="Clear search" type="button" class="btn btn-clear" onclick="clearSearch()">
                     <i class="bi bi-x"></i>
                 </button>
             </div>

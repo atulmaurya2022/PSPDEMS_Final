@@ -195,14 +195,14 @@
             </div>
 
             <div class="control-group">
-                <label class="control-label">
+                <label for="fromDate" class="control-label">
                     <i class="bi bi-calendar-range me-2"></i>
                     Date Range
                 </label>
                 <div class="date-range-inputs">
-                    <input type="date" class="form-control form-control-enhanced" id="fromDate" />
+                    <input aria-label="From date" type="date" class="form-control form-control-enhanced" id="fromDate" />
                     <span class="date-separator">to</span>
-                    <input type="date" class="form-control form-control-enhanced" id="toDate" />
+                    <input aria-label="To date" type="date" class="form-control form-control-enhanced" id="toDate" />
                 </div>
             </div>
 
@@ -376,9 +376,9 @@
         <div class="search-wrapper">
             <div class="search-input-group">
                 <i class="bi bi-search search-icon"></i>
-                <input type="text" class="form-control search-input-enhanced" id="searchInput"
+                <input aria-label="Search by medicine name, batch no, manufacturer, vendor code" type="text" class="form-control search-input-enhanced" id="searchInput"
                        placeholder="Search by medicine name, batch no, manufacturer, vendor code...">
-                <button type="button" class="btn btn-clear" onclick="clearSearch()">
+                <button aria-label="Clear search" type="button" class="btn btn-clear" onclick="clearSearch()">
                     <i class="bi bi-x"></i>
                 </button>
             </div>

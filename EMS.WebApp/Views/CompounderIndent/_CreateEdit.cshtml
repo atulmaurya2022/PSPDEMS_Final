@@ -59,7 +59,7 @@
     <!-- Indent header info -->
     <div class="row g-3 mb-3">
         <div class="col-md-4 col-lg-3">
-            <label asp-for="IndentType" class="form-label">Indent Type <span class="text-danger">*</span></label>
+            <label for="indentTypeSelect" asp-for="IndentType" class="form-label">Indent Type <span class="text-danger">*</span></label>
             @if (isCompounderInventory)
             {
                 <select asp-for="IndentType" class="form-select glass-input" id="indentTypeSelect" required disabled>
@@ -111,7 +111,7 @@
         </div>
 
         <div class="col-md-4 col-lg-3">
-            <label asp-for="IndentDate" class="form-label">Indent Raised Date <span class="text-danger">*</span></label>
+            <label for="indentDateInput" asp-for="IndentDate" class="form-label">Indent Raised Date <span class="text-danger">*</span></label>
             @if (isCompounderInventory)
             {
                 <input asp-for="IndentDate" type="date" class="form-control glass-input" required readonly />
@@ -125,7 +125,7 @@
 
         <div class="col-md-4 col-lg-2">
             <label class="form-label">Indent ID</label>
-            <input type="text" class="form-control glass-input" readonly value="@(isEdit? Model.IndentId.ToString() : "AUTO")" />
+            <input aria-label="Indent ID" type="text" class="form-control glass-input" readonly value="@(isEdit? Model.IndentId.ToString() : "AUTO")" />
         </div>
 
         @if (isEdit)
@@ -202,7 +202,7 @@
     {
         <div class="row g-3 mb-3">
             <div class="col-12">
-                <label asp-for="Comments" class="form-label">Comments</label>
+                <label for="commentsTextarea" asp-for="Comments" class="form-label">Comments</label>
                 @if (isCompounderInventory)
                 {
                     <textarea asp-for="Comments" class="form-control glass-input" id="commentsTextarea" rows="3" maxlength="500" placeholder="Enter comments (optional)" readonly>@Model.Comments</textarea>

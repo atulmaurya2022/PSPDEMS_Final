@@ -113,8 +113,8 @@
                 const alertClass = type === 'success' ? 'alert-success' :
                                  type === 'info' ? 'alert-info' : 'alert-danger';
                 const alertId = 'alert-' + Date.now();
-                const icon = type === 'success' ? 'fas fa-check-circle' :
-                           type === 'info' ? 'fas fa-info-circle' : 'fas fa-exclamation-triangle';
+                const icon = type === 'success' ? 'bi bi-check-circle' :
+                           type === 'info' ? 'bi bi-info-circle' : 'bi bi-exclamation-triangle';
 
                 const alertHtml = `
                     <div id="${alertId}" class="alert ${alertClass} alert-dismissible fade show" role="alert">

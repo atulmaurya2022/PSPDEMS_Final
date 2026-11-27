@@ -36,7 +36,7 @@
     <!-- Base Name Row -->
     <div class="row mb-4">
         <div class="col-md-12">
-            <label asp-for="BaseName" class="form-label form-label-master">
+            <label for="baseNameInput" asp-for="BaseName" class="form-label form-label-master">
                 @Html.DisplayNameFor(m => m.BaseName)
                 <span class="text-danger">*</span>
             </label>
@@ -51,7 +51,7 @@
     <!-- Description Row -->
     <div class="row mb-4">
         <div class="col-md-12">
-            <label asp-for="BaseDesc" class="form-label form-label-master">
+            <label for="baseDescTextarea" asp-for="BaseDesc" class="form-label form-label-master">
                 @Html.DisplayNameFor(m => m.BaseDesc)
             </label>
             <textarea asp-for="BaseDesc" class="form-control form-control-master" rows="3" id="baseDescTextarea" maxlength="250" placeholder="Enter base description (optional)"></textarea>

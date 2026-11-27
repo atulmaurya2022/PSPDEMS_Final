@@ -36,7 +36,7 @@
     <!-- User Identification Section -->
     <div class="row mb-4">
         <div class="col-md-6">
-            <label asp-for="adid" class="form-label form-label-master">
+            <label for="adidInput" asp-for="adid" class="form-label form-label-master">
                 @Html.DisplayNameFor(m => m.adid)
                 <span class="text-danger">*</span>
             </label>
@@ -48,7 +48,7 @@
         </div>
 
         <div class="col-md-6">
-            <label asp-for="full_name" class="form-label form-label-master">
+            <label for="fullNameInput" asp-for="full_name" class="form-label form-label-master">
                 @Html.DisplayNameFor(m => m.full_name)
                 <span class="text-danger">*</span>
             </label>
@@ -63,7 +63,7 @@
     <!-- Contact Information Section -->
     <div class="row mb-4">
         <div class="col-md-12">
-            <label asp-for="email" class="form-label form-label-master">
+            <label for="emailInput" asp-for="email" class="form-label form-label-master">
                 @Html.DisplayNameFor(m => m.email)
                 <span class="text-danger">*</span>
             </label>
@@ -82,7 +82,7 @@
     <!-- Role and Plant Assignment Section -->
     <div class="row mb-4">
         <div class="col-md-6">
-            <label asp-for="role_id" class="form-label form-label-master">
+            <label for="roleSelect" asp-for="role_id" class="form-label form-label-master">
                 @Html.DisplayNameFor(m => m.role_id)
                 <span class="text-danger">*</span>
             </label>
@@ -93,7 +93,7 @@
         </div>
 
         <div class="col-md-6">
-            <label asp-for="plant_id" class="form-label form-label-master">
+            <label for="plantSelect" asp-for="plant_id" class="form-label form-label-master">
                 @Html.DisplayNameFor(m => m.plant_id)
                 <span class="text-danger">*</span>
             </label>

@@ -184,6 +184,10 @@
         $('#medExamResultContainer').empty();
     }
 
+    // Runs at once when this partial is loaded by AJAX; waits for jQuery when it is rendered with the page
+    (function (init) {
+        if (window.jQuery) { init(); } else { document.addEventListener('DOMContentLoaded', init); }
+    })(function () {
     $(document).ready(function() {
         // FIXED: Safe date field initialization with null checks
         @if (Model.TestDate.HasValue)
@@ -221,6 +225,7 @@
                     $('#Result').val('@Html.Raw(Model.Result)');
                     </text>
         }
+    });
     });
 </script>
 
