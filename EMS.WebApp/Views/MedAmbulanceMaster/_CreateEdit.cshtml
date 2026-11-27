@@ -128,11 +128,11 @@
                 <div class="audit-row">
                     <div class="audit-field">
                         <label>Created By</label>
-                        <input class="form-control" value="@(Model.CreatedBy ?? "N/A")" readonly />
+                        <input aria-label="Created By" class="form-control" value="@(Model.CreatedBy ?? "N/A")" readonly />
                     </div>
                     <div class="audit-field">
                         <label>Created On</label>
-                        <input class="form-control" value="@(Model.CreatedOn?.ToString("dd-MMM-yyyy hh:mm:ss tt") ?? "N/A")" readonly />
+                        <input aria-label="Created On" class="form-control" value="@(Model.CreatedOn?.ToString("dd-MMM-yyyy hh:mm:ss tt") ?? "N/A")" readonly />
                     </div>
                 </div>
             }
@@ -142,11 +142,11 @@
                 <div class="audit-row">
                     <div class="audit-field">
                         <label>Modified By</label>
-                        <input class="form-control" value="@(Model.ModifiedBy ?? "N/A")" readonly />
+                        <input aria-label="Modified By" class="form-control" value="@(Model.ModifiedBy ?? "N/A")" readonly />
                     </div>
                     <div class="audit-field">
                         <label>Modified On</label>
-                        <input class="form-control" value="@(Model.ModifiedOn?.ToString("dd-MMM-yyyy hh:mm:ss tt") ?? "N/A")" readonly />
+                        <input aria-label="Modified On" class="form-control" value="@(Model.ModifiedOn?.ToString("dd-MMM-yyyy hh:mm:ss tt") ?? "N/A")" readonly />
                     </div>
                 </div>
             }
