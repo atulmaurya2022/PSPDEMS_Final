@@ -2,6 +2,7 @@
     ViewData["Title"] = "Store Issue Report";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
+<link href="~/css/report-common.css" rel="stylesheet" asp-append-version="true" />
 <style>
     .table tbody tr[data-href] {
         cursor: pointer;
@@ -13,7 +14,15 @@
 </style>
 
 <div class="container-fluid py-3">
-    <h2 class="mb-3">Store Issue Report</h2>
+    <div class="dashboard-header">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb breadcrumb-custom">
+                <li class="breadcrumb-item">Reports</li>
+                <li class="breadcrumb-item active" aria-current="page">Store Issue Report</li>
+            </ol>
+        </nav>
+        <h1 class="dashboard-title"><i class="bi bi-clipboard-data"></i> Store Issue Report</h1>
+    </div>
 
     <div class="card shadow-sm mb-3">
         <div class="card-body">
