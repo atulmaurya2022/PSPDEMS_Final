@@ -73,7 +73,7 @@
             }
             <div class="d-flex justify-content-between mt-1">
                 <span asp-validation-for="IndentType" class="text-danger" id="indentTypeValidation"></span>
-                <small class="text-muted">
+                <small class="text-muted d-none">
                     <span id="indentTypeCharCount">0</span>/50 characters
                 </small>
             </div>
@@ -212,9 +212,9 @@
                                style="display: none;" data-indent-item-id="@item.IndentItemId" />
                     </td>
                                         }
-                            <td>
                                 @if (isStoreInventory)
                                 {
+                                    <td>
                                     @if (item.PendingQuantity > 0)
                                     {
                                         <button type="button"
@@ -235,6 +235,7 @@
                                             <i class="bi bi-eye"></i>View Batches
                                         </button>
                                     }
+                                    </td>
                                 }
                                 else
                                 {
@@ -261,9 +262,7 @@
                                         </span>
                                     }
                                 </td>
-
                             }
-                            </td>
                         </tr>
                     }
                 }

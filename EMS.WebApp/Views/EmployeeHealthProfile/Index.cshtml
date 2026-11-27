@@ -3,18 +3,34 @@
 @{
     ViewData["Title"] = "Employee Health Profile";
 }
+<link href="~/css/master-common.css" rel="stylesheet" />
+<link href="~/css/diagnosis.css" rel="stylesheet" asp-append-version="true" />
+
+<div class="master-container diag-page health-page">
 <div id="alertContainer"></div>
+
+<div class="master-header">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb breadcrumb-master">
+            <li class="breadcrumb-item">Home</li>
+            <li class="breadcrumb-item active" aria-current="page">Employee Health Profile</li>
+        </ol>
+    </nav>
+    <h1 class="master-title"><i class="bi bi-heart-pulse"></i> Employee Health Profile</h1>
+    <p class="master-subtitle">Look up an employee and record their health examination</p>
+</div>
 
 <!-- NEW: Plant Information Display -->
 <div class="row mb-3">
     <div class="col-md-12">
         <div class="alert alert-info" id="plantInfo" style="display: none;">
-            <i class="fas fa-building"></i> <strong>Current Plant:</strong> <span id="currentPlantName">Loading...</span>
+            <i class="bi bi-building"></i> <strong>Current Plant:</strong> <span id="currentPlantName">Loading...</span>
         </div>
     </div>
 </div>
 
-<div class="row align-items-end mb-3">
+<div class="card p-3 mb-3">
+<div class="row g-3 align-items-end">
     <div class="col-md-4">
         <label for="empIdInput" class="form-label">Emp No.</label> <!-- CHANGED: Updated label -->
         <input type="text" class="form-control" id="empIdInput" autocomplete="off" placeholder="Emp No." />
@@ -28,12 +44,14 @@
     </div>
 
     <div class="col-auto">
-        <button class="btn btn-primary" id="loadBtn" style="margin-top: 32px;">Go</button>
+        <button class="btn btn-primary" id="loadBtn">Go</button>
     </div>
+</div>
 </div>
 
 <div id="healthFormContainer">
     <!-- Partial view will be injected here -->
+</div>
 </div>
 
 @section Scripts {

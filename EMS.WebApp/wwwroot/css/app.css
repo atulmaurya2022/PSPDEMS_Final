@@ -332,3 +332,129 @@ body .masters-page table.dataTable thead th {
         padding: 12px 16px !important;
     }
 }
+
+/* ---------- Indent screens (.indent-page, .indent-modal) ---------- */
+body .indent-page .master-header > .d-flex {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+body .indent-page .master-header > .d-flex > .flex-grow-1 {
+    min-width: 240px;
+}
+
+body .indent-page .btn-add-master {
+    white-space: nowrap;
+    justify-content: center;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+}
+
+/* a list wider than its card scrolls inside the card, not the page */
+body .indent-page .dt-layout-table > * {
+    overflow-x: auto;
+}
+
+body .indent-page table.dataTable thead th {
+    white-space: nowrap;
+}
+
+/* The medicine grids need room: use more of a wide screen so their last column stays in view */
+@media (min-width: 1200px) {
+    body .indent-modal .modal-dialog.modal-xl {
+        --bs-modal-width: min(1340px, 96vw);
+        max-width: var(--bs-modal-width) !important;
+    }
+}
+
+/* On smaller screens the grid scrolls sideways rather than squeezing its fields */
+body .indent-modal #tblMedIndent {
+    min-width: 900px;
+}
+
+body .indent-modal #tblMedIndent:has(.unit-price-input, .unit-price-display) {
+    min-width: 1160px;
+}
+
+body .indent-modal #tblMedIndent thead th {
+    white-space: nowrap;
+}
+
+body .indent-modal #tblMedIndent tbody input.form-control {
+    min-width: 92px;
+}
+
+body .indent-modal #tblMedIndent tbody input.company-input {
+    min-width: 140px;
+}
+
+body .indent-modal #tblMedIndent tbody input.vendor-input {
+    min-width: 130px;
+}
+
+body .indent-modal #tblMedIndent tbody .select2-container {
+    min-width: 200px;
+}
+
+@media (max-width: 767.98px) {
+    body main:has(.indent-page) {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    body .content-wrapper:has(.indent-page) {
+        padding: 8px 0 !important;
+    }
+
+    body .indent-page .master-header {
+        padding: 14px !important;
+    }
+
+    body .indent-page .master-form {
+        padding: 8px !important;
+    }
+
+    /* indent type and Add stack at full width under the title */
+    body .indent-page .master-header > .d-flex > div:last-child {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 8px !important;
+    }
+
+    body .indent-page .master-header > .d-flex > div:last-child > div {
+        flex: 1 1 100%;
+    }
+
+    body .indent-page #indentTypeFilter {
+        flex: 1 1 auto;
+        width: auto !important;
+        min-width: 0;
+    }
+
+    body .indent-page .btn-add-master {
+        width: 100%;
+    }
+}
+
+@media (max-width: 575.98px) {
+    body .indent-modal .modal-body {
+        padding: 12px !important;
+    }
+
+    body .indent-modal .modal-footer {
+        justify-content: stretch;
+    }
+
+    body .indent-modal .modal-footer > .btn {
+        flex: 1 1 auto;
+    }
+}
+
+/* ---------- Employee Health Profile ---------- */
+.health-page .form-control-plaintext {
+    padding: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ems-text);
+    overflow-wrap: anywhere;
+}
