@@ -6,11 +6,17 @@ namespace EMS.WebApp.Services
     public class HrEmployeeDependentRepository : IHrEmployeeDependentRepository
     {
         private readonly ApplicationDbContext _db;
-        public HrEmployeeDependentRepository(ApplicationDbContext db) => _db = db;
+        private readonly IUserPlantService? _userPlantService;
+
+        public HrEmployeeDependentRepository(ApplicationDbContext db, IUserPlantService? userPlantService = null)
+        {
+            _db = db;
+            _userPlantService = userPlantService;
+        }
 
         public async Task<IEnumerable<HrEmployeeDependent>> ListWithBaseAsync(int? userPlantId = null)
         {
-            var query = _db.HrEmployeeDependents.AsQueryable();
+            var query = _db.HrEmployeeDependents.AsNoTracking().AsQueryable();
 
             // Plant-wise filtering
             if (userPlantId.HasValue)
@@ -27,7 +33,7 @@ namespace EMS.WebApp.Services
 
         public async Task<HrEmployeeDependent?> GetByIdWithBaseAsync(int id, int? userPlantId = null)
         {
-            var query = _db.HrEmployeeDependents.AsQueryable();
+            var query = _db.HrEmployeeDependents.AsNoTracking().AsQueryable();
 
             // Plant-wise filtering
             if (userPlantId.HasValue)
@@ -60,7 +66,7 @@ namespace EMS.WebApp.Services
 
         public async Task<List<HrEmployeeDependent>> ListAsync(int? userPlantId = null)
         {
-            var query = _db.HrEmployeeDependents.AsQueryable();
+            var query = _db.HrEmployeeDependents.AsNoTracking().AsQueryable();
 
             // Plant-wise filtering
             if (userPlantId.HasValue)
@@ -76,7 +82,7 @@ namespace EMS.WebApp.Services
 
         public async Task<HrEmployeeDependent> GetByIdAsync(int id, int? userPlantId = null)
         {
-            var query = _db.HrEmployeeDependents.AsQueryable();
+            var query = _db.HrEmployeeDependents.AsNoTracking().AsQueryable();
 
             // Plant-wise filtering
             if (userPlantId.HasValue)
@@ -256,7 +262,7 @@ namespace EMS.WebApp.Services
 
         public async Task DeleteAsync(int id, int? userPlantId = null)
         {
-            var query = _db.HrEmployeeDependents.AsQueryable();
+            var query = _db.HrEmployeeDependents.AsNoTracking().AsQueryable();
 
             // Plant-wise filtering
             if (userPlantId.HasValue)
@@ -275,6 +281,9 @@ namespace EMS.WebApp.Services
         // NEW: Helper methods for plant-based operations
         public async Task<int?> GetUserPlantIdAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantIdAsync(userName);
+
             var user = await _db.SysUsers
                 .FirstOrDefaultAsync(u => (u.adid == userName || u.email == userName || u.full_name == userName) && u.is_active);
 

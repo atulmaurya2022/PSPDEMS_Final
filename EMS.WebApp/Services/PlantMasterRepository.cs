@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace EMS.WebApp.Services
@@ -9,7 +9,7 @@ namespace EMS.WebApp.Services
         public PlantMasterRepository(ApplicationDbContext db) => _db = db;
 
         public async Task<List<OrgPlant>> ListAsync() =>
-          await _db.org_plants.ToListAsync();
+          await _db.org_plants.AsNoTracking().ToListAsync();
 
         public async Task<OrgPlant> GetByIdAsync(short id) =>
           await _db.org_plants.FindAsync(id);

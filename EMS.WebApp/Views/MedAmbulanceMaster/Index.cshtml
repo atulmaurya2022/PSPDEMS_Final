@@ -5,7 +5,7 @@
 <!-- Include Master Common Styles -->
 <link href="~/css/master-common.css" rel="stylesheet" />
 
-<div class="master-container">
+<div class="master-container masters-page">
     <!-- Alert Container -->
     <div id="alertContainer"></div>
 
@@ -27,12 +27,12 @@
             </div>
             <div class="d-flex align-items-center gap-3">
                 <div class="position-relative">
-                    <input type="text" class="form-control" placeholder="Search ambulances..." id="searchBox" style="min-width: 250px; padding-left: 40px !important;" />
+                    <input type="text" class="form-control" placeholder="Search ambulances..." id="searchBox" aria-label="Search ambulances" style="min-width: 250px; padding-left: 40px !important;" />
                     <i class="bi bi-search position-absolute" style="left: 12px; top: 50%; transform: translateY(-50%); color: #6b7280;"></i>
                 </div>
                 <button id="btnCreate" class="btn btn-add-master">
                     <i class="bi bi-plus-lg"></i>
-                    Add Ambulance Master
+                    Add Ambulance
                 </button>
             </div>
         </div>
@@ -290,7 +290,7 @@
                 pageLength: 25,
                 responsive: true,
                 language: {
-                    emptyTable: '<div class="empty-state-master"><i class="bi bi-truck"></i><h6>No Ambulances Found</h6><p>No ambulance records are available. Click "Add Ambulance Master" to register your first ambulance.</p></div>',
+                    emptyTable: '<div class="empty-state-master"><i class="bi bi-truck"></i><h6>No Ambulances Found</h6><p>No ambulance records are available. Click "Add Ambulance" to register your first ambulance.</p></div>',
                     processing: '<div class="loading-spinner-master"></div> Processing...',
                     loadingRecords: '<div class="loading-spinner-master"></div> Loading...',
                     zeroRecords: '<div class="empty-state-master"><i class="bi bi-search"></i><h6>No Results Found</h6><p>No ambulances match your search criteria.</p></div>'
@@ -302,7 +302,7 @@
             });
 
             // Enhanced search functionality
-            $('#searchBox').on('keyup', function() {
+            $('#searchBox').on('input', function() {
                 tbl.search(this.value).draw();
             });
 
@@ -540,6 +540,7 @@
                 })
                 .always(function() {
                     isCheckingVehicleNo = false;
+                    updateSubmitButton();   // re-evaluate now the check has finished
                 });
             }
 
@@ -596,17 +597,19 @@
             updateCharCount(vehicleNoInput, vehicleNoCharCount, 20);
             updateCharCount(providerInput, providerCharCount, 100);
             updateCharCount(vehicleTypeInput, vehicleTypeCharCount, 50);
-            validateVehicleNumber();
-            validateProvider();
-            validateVehicleType();
-            validateMaxCapacity();
-            validateActiveStatus();
+            // A new record opens clean; errors appear as the user types or presses Save
+            if (!(form.attr('action') || '').includes('Create')) {
+                validateVehicleNumber();
+                validateProvider();
+                validateVehicleType();
+                validateMaxCapacity();
+                validateActiveStatus();
+            }
             updateSubmitButton();
 
             // Prevent form submission if validation fails
             form.on('submit', function(e) {
-                if (!validateVehicleNumber() || !validateProvider() || !validateVehicleType() ||
-                    !validateMaxCapacity() || !validateActiveStatus() || isCheckingVehicleNo) {
+                if ([validateVehicleNumber(), validateProvider(), validateVehicleType(), validateMaxCapacity(), validateActiveStatus()].some(valid => !valid) || isCheckingVehicleNo) {
                     e.preventDefault();
                     return false;
                 }
@@ -650,7 +653,7 @@
 
             // Open Create Modal
             $('#btnCreate').click(function() {
-                showModalLoading('Add Medical Ambulance Master', '<i class="bi bi-plus-lg"></i>');
+                showModalLoading('Add Ambulance', '<i class="bi bi-plus-lg"></i>');
 
                 $.get('@Url.Action("Create")')
                     .done(function(html) {
@@ -668,7 +671,7 @@
             // Open Edit Modal
             $('#tblmedambulancemaster').on('click', '.edit', function () {
                 const id = $(this).data('id');
-                showModalLoading('Edit Medical Ambulance Master', '<i class="bi bi-pencil"></i>');
+                showModalLoading('Edit Ambulance', '<i class="bi bi-pencil"></i>');
 
                 $.get(`@Url.Action("Edit")/${id}`)
                     .done(function(html) {
@@ -687,7 +690,7 @@
             $('#tblmedambulancemaster').on('click', '.view', function (e) {
                 e.stopPropagation();
                 const id = $(this).data('id');
-                showModalLoading('View Medical Ambulance Master', '<i class="bi bi-eye"></i>');
+                showModalLoading('View Ambulance', '<i class="bi bi-eye"></i>');
 
                 $.get(`@Url.Action("Details")/${id}`)
                     .done(function(html) {

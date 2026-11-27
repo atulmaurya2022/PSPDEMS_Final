@@ -5,7 +5,7 @@
 <!-- Include Master Common Styles -->
 <link href="~/css/master-common.css" rel="stylesheet" />
 
-<div class="master-container">
+<div class="master-container masters-page">
     <!-- Alert Container -->
     <div id="alertContainer"></div>
 
@@ -27,12 +27,12 @@
             </div>
             <div class="d-flex align-items-center gap-3">
                 <div class="position-relative">
-                    <input type="text" class="form-control" placeholder="Search roles..." id="searchBox" style="min-width: 250px; padding-left: 40px !important;" />
+                    <input type="text" class="form-control" placeholder="Search roles..." id="searchBox" aria-label="Search roles" style="min-width: 250px; padding-left: 40px !important;" />
                     <i class="bi bi-search position-absolute" style="left: 12px; top: 50%; transform: translateY(-50%); color: #6b7280;"></i>
                 </div>
                 <button id="btnCreate" class="btn btn-add-master">
                     <i class="bi bi-plus-lg"></i>
-                    Add Role Master
+                    Add Role
                 </button>
             </div>
         </div>
@@ -258,7 +258,7 @@
                 pageLength: 25,
                 responsive: true,
                 language: {
-                    emptyTable: '<div class="empty-state-master"><i class="bi bi-person-badge"></i><h6>No Roles Found</h6><p>No role records are available. Click "Add Role Master" to create your first role.</p></div>',
+                    emptyTable: '<div class="empty-state-master"><i class="bi bi-person-badge"></i><h6>No Roles Found</h6><p>No role records are available. Click "Add Role" to create your first role.</p></div>',
                     processing: '<div class="loading-spinner-master"></div> Processing...',
                     loadingRecords: '<div class="loading-spinner-master"></div> Loading...',
                     zeroRecords: '<div class="empty-state-master"><i class="bi bi-search"></i><h6>No Results Found</h6><p>No roles match your search criteria.</p></div>'
@@ -270,7 +270,7 @@
             });
 
             // Enhanced search functionality
-            $('#searchBox').on('keyup', function() {
+            $('#searchBox').on('input', function() {
                 tbl.search(this.value).draw();
             });
 
@@ -430,6 +430,7 @@
                 })
                 .always(function() {
                     isCheckingName = false;
+                    updateSubmitButton();   // re-evaluate now the check has finished
                 });
             }
 
@@ -467,13 +468,16 @@
             // Initialize on page load
             updateCharCount(roleNameInput, roleNameCharCount, 40);
             updateCharCount(roleDescTextarea, descCharCount, 250);
-            validateRoleName();
-            validateDescription();
+            // A new record opens clean; errors appear as the user types or presses Save
+            if (!(form.attr('action') || '').includes('Create')) {
+                validateRoleName();
+                validateDescription();
+            }
             updateSubmitButton();
 
             // Prevent form submission if validation fails
             form.on('submit', function(e) {
-                if (!validateRoleName() || !validateDescription() || isCheckingName) {
+                if ([validateRoleName(), validateDescription()].some(valid => !valid) || isCheckingName) {
                     e.preventDefault();
                     return false;
                 }
@@ -517,7 +521,7 @@
 
             // Open Create Modal
             $('#btnCreate').click(function() {
-                showModalLoading('Add Role Master', '<i class="bi bi-plus-lg"></i>');
+                showModalLoading('Add Role', '<i class="bi bi-plus-lg"></i>');
 
                 $.get('@Url.Action("Create")')
                     .done(function(html) {
@@ -535,7 +539,7 @@
             // Open Edit Modal
             $('#tblRoles').on('click', '.edit', function () {
                 const id = $(this).data('id');
-                showModalLoading('Edit Role Master', '<i class="bi bi-pencil"></i>');
+                showModalLoading('Edit Role', '<i class="bi bi-pencil"></i>');
 
                 $.get(`@Url.Action("Edit")/${id}`)
                     .done(function(html) {
@@ -554,7 +558,7 @@
             $('#tblRoles').on('click', '.view', function (e) {
                 e.stopPropagation();
                 const id = $(this).data('id');
-                showModalLoading('View Role Master', '<i class="bi bi-eye"></i>');
+                showModalLoading('View Role', '<i class="bi bi-eye"></i>');
 
                 $.get(`@Url.Action("Details")/${id}`)
                     .done(function(html) {

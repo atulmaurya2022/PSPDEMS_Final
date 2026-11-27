@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace EMS.WebApp.Services
@@ -6,7 +6,13 @@ namespace EMS.WebApp.Services
     public class MedDiagnosisRepository : IMedDiagnosisRepository
     {
         private readonly ApplicationDbContext _db;
-        public MedDiagnosisRepository(ApplicationDbContext db) => _db = db;
+        private readonly IUserPlantService? _userPlantService;
+
+        public MedDiagnosisRepository(ApplicationDbContext db, IUserPlantService? userPlantService = null)
+        {
+            _db = db;
+            _userPlantService = userPlantService;
+        }
 
         public async Task<List<MedDiagnosis>> ListAsync(int? userPlantId = null)
         {
@@ -113,6 +119,9 @@ namespace EMS.WebApp.Services
         // NEW: Helper methods for plant-based operations
         public async Task<int?> GetUserPlantIdAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantIdAsync(userName);
+
             var user = await _db.SysUsers
                 .FirstOrDefaultAsync(u => (u.adid == userName || u.email == userName || u.full_name == userName) && u.is_active);
 

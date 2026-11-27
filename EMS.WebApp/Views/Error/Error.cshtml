@@ -1,127 +1,64 @@
-﻿@model ErrorViewModel
+﻿@* Named in full: there is also an EMS.WebApp.Models.ErrorViewModel, and ErrorController sends this one *@
+@model EMS.WebApp.Controllers.ErrorViewModel
 @{
     ViewData["Title"] = "Error";
-    Layout = "_Layout";
+    Layout = "_SystemLayout";
+
+    int? statusCode = ViewBag.StatusCode;
+    var (heading, icon) = statusCode switch
+    {
+        404 => ("Page Not Found", "bi-search"),
+        500 => ("Internal Server Error", "bi-hdd-network"),
+        403 => ("Access Forbidden", "bi-lock"),
+        null => ("An Error Occurred", "bi-bug"),
+        _ => ("Error", "bi-exclamation-triangle")
+    };
+    var homeUrl = User.Identity?.IsAuthenticated == true
+        ? Url.Action("Index", "Dashboard")
+        : Url.Action("Login", "Account");
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="text-center">
-                @if (ViewBag.StatusCode != null)
-                {
-                    <div class="error-code display-1 text-danger fw-bold">
-                        @ViewBag.StatusCode
-                    </div>
+<div class="sys-card">
+    <div class="sys-head">
+        <img class="sys-logo" src="~/images/itclogo.png" alt="ITC Limited" />
+        <span class="sys-head-name">Employee Medical System</span>
+    </div>
+    <div class="sys-body">
+        <span class="sys-icon sys-icon--danger"><i class="bi @icon" aria-hidden="true"></i></span>
 
-                    @switch ((int)ViewBag.StatusCode)
-                    {
-                        case 404:
-                            <h2 class="mb-3">Page Not Found</h2>
-                            <div class="mb-4">
-                                <i class="fas fa-search fa-5x text-muted mb-3"></i>
-                            </div>
-                            break;
-                        case 500:
-                            <h2 class="mb-3">Internal Server Error</h2>
-                            <div class="mb-4">
-                                <i class="fas fa-server fa-5x text-muted mb-3"></i>
-                            </div>
-                            break;
-                        case 403:
-                            <h2 class="mb-3">Access Forbidden</h2>
-                            <div class="mb-4">
-                                <i class="fas fa-lock fa-5x text-muted mb-3"></i>
-                            </div>
-                            break;
-                        default:
-                            <h2 class="mb-3">Error</h2>
-                            <div class="mb-4">
-                                <i class="fas fa-exclamation-triangle fa-5x text-muted mb-3"></i>
-                            </div>
-                            break;
-                    }
-                }
-                else
-                {
-                    <div class="error-code display-1 text-danger fw-bold">!</div>
-                    <h2 class="mb-3">An Error Occurred</h2>
-                    <div class="mb-4">
-                        <i class="fas fa-bug fa-5x text-muted mb-3"></i>
-                    </div>
-                }
+        @if (statusCode != null)
+        {
+            <div class="sys-code">@statusCode</div>
+        }
+        <h1>@heading</h1>
 
-                <div class="alert alert-light border" role="alert">
-                    <p class="mb-0">
-                        @if (ViewBag.ErrorMessage != null)
-                        {
-                            @ViewBag.ErrorMessage
-                        }
-                        else
-                        {
-                            <text>We're sorry, but something went wrong.</text>
-                        }
-                    </p>
-                </div>
+        <p>@(ViewBag.ErrorMessage ?? "We're sorry, but something went wrong.")</p>
 
-                <div class="mt-4">
-                    <a href="@Url.Action("Index", "Home")" class="btn btn-primary me-2">
-                        <i class="fas fa-home"></i> Go to Homepage
-                    </a>
-                    <button onclick="history.back()" class="btn btn-outline-secondary">
-                        <i class="fas fa-arrow-left"></i> Go Back
-                    </button>
-                </div>
-
-                @if (ViewBag.Path != null && !string.IsNullOrEmpty(ViewBag.Path.ToString()))
-                {
-                    <div class="mt-4">
-                        <details class="text-start">
-                            <summary class="btn btn-link text-muted">Technical Details</summary>
-                            <div class="mt-2 p-3 bg-light rounded">
-                                <small class="text-muted">
-                                    <strong>Requested Path:</strong> @ViewBag.Path<br>
-                                    @if (ViewBag.QS != null && !string.IsNullOrEmpty(ViewBag.QS.ToString()))
-                                    {
-                                        <strong>Query String:</strong> 
-                                        @ViewBag.QS
-                                
-                                        <br>
-                                    }
-                                    @if (Model != null && Model.ShowRequestId)
-                                    {
-                                        <strong>Request ID:</strong> 
-                                        @Model.RequestId
-                                    }
-                                </small>
-                            </div>
-                        </details>
-                    </div>
-                }
-            </div>
+        <div class="sys-actions">
+            <a href="@homeUrl" class="btn btn-primary">
+                <i class="bi bi-house" aria-hidden="true"></i> Go to Homepage
+            </a>
+            <button type="button" onclick="history.back()" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Go Back
+            </button>
         </div>
+
+        @if (ViewBag.Path != null && !string.IsNullOrEmpty(ViewBag.Path.ToString()))
+        {
+            <details class="sys-details">
+                <summary>Technical Details</summary>
+                <div>
+                    <strong>Requested Path:</strong> @ViewBag.Path<br />
+                    @if (ViewBag.QS != null && !string.IsNullOrEmpty(ViewBag.QS.ToString()))
+                    {
+                        <strong>Query String:</strong> @ViewBag.QS<br />
+                    }
+                    @if (Model != null && Model.ShowRequestId)
+                    {
+                        <strong>Request ID:</strong> @Model.RequestId
+                    }
+                </div>
+            </details>
+        }
     </div>
 </div>
-
-<style>
-    .error-code {
-        font-size: 8rem;
-        line-height: 1;
-        text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
-    }
-
-    .error-page {
-        min-height: 60vh;
-        display: flex;
-        align-items: center;
-    }
-
-    @@media (max-width: 768px) {
-        .error-code
-
-    {
-        font-size: 4rem;
-    }
-
-    }
-</style>

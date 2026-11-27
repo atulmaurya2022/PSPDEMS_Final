@@ -1,0 +1,334 @@
+/* ==========================================================================
+   EMS shared foundation. Loaded by _Layout.cshtml after site.css.
+
+   How the selectors are built:
+   - "body .x" beats the older single-class rules, including their !important ones.
+   - Alternatives sit inside :is(), which keeps their class priority.
+   - Conditions sit inside :where() so they add no priority of their own.
+   - :not(.diag-page *) leaves the screens already styled by diagnosis.css alone.
+   ========================================================================== */
+
+:root {
+    --ems-navy: #062f62;
+    --ems-text: #0f172a;
+    --ems-text-muted: #475569;
+    --ems-border: #cbd5e1;
+    --ems-surface: #f1f5f9;
+    --ems-danger: #dc2626;
+    --ems-success: #16a34a;
+    --ems-radius: 8px;
+    --ems-control-height: 36px;
+    --ems-focus-ring: 0 0 0 3px rgba(6, 47, 98, 0.18);
+    --ems-font: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* ---------- Typography ---------- */
+/* One installed font stack. The older rules name Inter, which is never loaded. */
+html,
+body {
+    font-family: var(--ems-font) !important;
+}
+
+/* ---------- Page titles ---------- */
+body :is(.master-title, .dashboard-title):where(:not(.diag-page *)) {
+    font-size: 20px !important;
+    line-height: 1.3 !important;
+}
+
+/* ---------- Text inputs and dropdowns ---------- */
+body :is(.form-control, .form-select):where(:not(.border-0):not(.diag-page *)) {
+    border: 1px solid var(--ems-border) !important;
+    border-radius: var(--ems-radius) !important;
+}
+
+body :is(.form-control, .form-select):where(input:not([type="file"]):not(.form-control-sm):not(.form-control-lg),
+                                           select:not([multiple]):not([size]):not(.form-select-sm):not(.form-select-lg)):where(:not(.diag-page *)) {
+    height: var(--ems-control-height) !important;
+    min-height: var(--ems-control-height) !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+}
+
+/* The indent type filter in list headers is marked small but sits beside a full-size button */
+body .master-header .form-select-sm:where(:not(.diag-page *)) {
+    height: var(--ems-control-height) !important;
+}
+
+/* ---------- Focus ---------- */
+body :is(.form-control, .form-select, .form-check-input):focus:where(:not(.diag-page *)) {
+    border-color: var(--ems-navy) !important;
+    box-shadow: var(--ems-focus-ring) !important;
+    transform: none !important;
+}
+
+/* ---------- Read-only and disabled ---------- */
+body :is(.form-control[readonly], .form-control:disabled, .form-select:disabled):where(:not(.form-control-plaintext):not(.diag-page *)) {
+    background-color: var(--ems-surface) !important;
+    color: var(--ems-text-muted) !important;
+}
+
+body :is(.form-control:disabled, .form-select:disabled):where(:not(.diag-page *)) {
+    cursor: not-allowed;
+}
+
+/* ---------- Validation ---------- */
+/* Two classes, so these win over the base border above */
+body :is(.form-control, .form-select):is(.is-invalid, .input-validation-error):where(:not(.diag-page *)) {
+    border-color: var(--ems-danger) !important;
+}
+
+body :is(.form-control, .form-select).is-valid:where(:not(.diag-page *)) {
+    border-color: var(--ems-success) !important;
+}
+
+body .field-validation-error:where(:not(.diag-page *)) {
+    color: var(--ems-danger);
+    font-size: 12.5px;
+}
+
+/* ---------- Buttons ---------- */
+body .btn:where(:not(.btn-sm):not(.btn-lg):not(.btn-link):not(.diag-page *)) {
+    /* borderless buttons would otherwise be 2px short of the inputs */
+    min-height: var(--ems-control-height);
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+    border-radius: var(--ems-radius) !important;
+}
+
+/* The "Add" buttons carry extra padding of their own, some of it set by ID in site.css */
+body .btn:is(#btnCreate, .btn-add-master):where(:not(.diag-page *)) {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+}
+
+/* ---------- DataTables: search box and page size ---------- */
+body :is(.dt-container .dt-search, .dataTables_filter) input:where(:not(.diag-page *)) {
+    /* beside its label, not below it */
+    display: inline-block !important;
+    width: auto !important;
+    height: var(--ems-control-height) !important;
+    min-width: 200px;
+    max-width: 100%;
+    margin-left: 8px;
+    padding: 6px 12px !important;
+    font-size: 14px !important;
+    color: var(--ems-text);
+    background: #ffffff !important;
+    border: 1px solid var(--ems-border) !important;
+    border-radius: var(--ems-radius) !important;
+}
+
+body :is(.dt-container .dt-search, .dataTables_filter) input:focus:where(:not(.diag-page *)) {
+    border-color: var(--ems-navy) !important;
+    box-shadow: var(--ems-focus-ring) !important;
+}
+
+/* The page-size dropdown stretched to full width and pushed its label onto a new line */
+body :is(.dt-container .dt-length, .dataTables_length) select:where(:not(.diag-page *)) {
+    display: inline-block !important;
+    width: auto !important;
+    min-width: 76px;
+    height: var(--ems-control-height) !important;
+    margin: 0 8px 0 0;
+}
+
+/* ---------- Header and side menu ---------- */
+/* The top menu needs about 1180px. Below 1200px the button and side menu replace it. */
+.app-menu-button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-size: 24px;
+    color: var(--ems-navy);
+    background: #ffffff;
+    border: 1px solid var(--ems-border);
+    border-radius: var(--ems-radius);
+}
+
+    .app-menu-button:hover {
+        background: var(--ems-surface);
+    }
+
+/* site.css reserves 120px below 768px for a second menu row that no longer exists */
+body main {
+    padding-top: 40px !important;
+}
+
+.app-menu {
+    --bs-offcanvas-width: min(320px, 86vw);
+}
+
+    .app-menu .offcanvas-header {
+        border-bottom: 1px solid var(--ems-border);
+    }
+
+    .app-menu .offcanvas-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .app-menu .offcanvas-body {
+        padding: 8px;
+    }
+
+body .app-menu-link,
+body .app-menu-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 14px;
+    text-align: left;
+    text-decoration: none !important;
+    color: var(--ems-text) !important;
+    background: transparent;
+    border: 0 !important;
+    border-radius: var(--ems-radius);
+    /* an older rule gives plain links a drop shadow and a lift on hover */
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+body .app-menu-group {
+    font-weight: 600;
+}
+
+body .app-menu-link.app-menu-child {
+    padding-left: 34px;
+}
+
+body .app-menu-link:hover,
+body .app-menu-group:hover {
+    background: var(--ems-surface);
+}
+
+body .app-menu-link.active {
+    font-weight: 600;
+    color: var(--ems-navy) !important;
+    background: #e2e8f0;
+}
+
+.app-menu-chevron {
+    margin-left: auto;
+}
+
+.app-menu-group:not(.collapsed) .app-menu-chevron {
+    transform: rotate(180deg);
+}
+
+/* Phones: let the title wrap instead of pushing the account button off screen */
+@media (max-width: 575.98px) {
+    body .app-header {
+        padding: 0 10px !important;
+    }
+
+    .app-header-start {
+        min-width: 0;
+        gap: 8px !important;
+    }
+
+    .app-header .mainTexinNav {
+        min-width: 0;
+        font-size: 13px;
+        line-height: 1.25;
+    }
+}
+
+/* ---------- Master screens (.masters-page) ---------- */
+/* The header search box drives the table, so the table's own copy is not shown */
+body .masters-page .dt-search,
+body .masters-page .dataTables_filter {
+    display: none !important;
+}
+
+body .masters-page .master-header > .d-flex {
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+body .masters-page .master-header > .d-flex > .flex-grow-1 {
+    min-width: 240px;
+}
+
+body .masters-page .btn-add-master {
+    white-space: nowrap;
+    justify-content: center;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+}
+
+/* If a table is still wider than its card, it scrolls inside the card, not the page */
+body .masters-page .dt-layout-table > * {
+    overflow-x: auto;
+}
+
+body .masters-page table.dataTable thead th {
+    white-space: nowrap;
+}
+
+@media (max-width: 767.98px) {
+    /* give the content the width that nested paddings were taking */
+    body main:has(.masters-page) {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    body .content-wrapper:has(.masters-page) {
+        padding: 8px 0 !important;
+    }
+
+    body .masters-page {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    body .masters-page .master-header {
+        padding: 14px !important;
+    }
+
+    body .masters-page .master-form {
+        padding: 8px !important;
+    }
+
+    /* search and Add stack at full width under the title */
+    body .masters-page .master-header > .d-flex > div:last-child {
+        width: 100%;
+        flex-wrap: wrap;
+        gap: 8px !important;
+    }
+
+    body .masters-page .master-header .position-relative {
+        flex: 1 1 100%;
+    }
+
+    body .masters-page #searchBox {
+        width: 100%;
+        min-width: 0 !important;
+    }
+
+    body .masters-page .btn-add-master {
+        width: 100%;
+    }
+}
+
+/* ---------- Add / Edit / View popups on phones ---------- */
+@media (max-width: 575.98px) {
+    body .modal-content-master .modal-body-master {
+        padding: 16px !important;
+    }
+
+    body .modal-content-master .modal-header-master {
+        padding: 12px 16px !important;
+    }
+}

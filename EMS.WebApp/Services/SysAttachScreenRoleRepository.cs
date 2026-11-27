@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace EMS.WebApp.Services
@@ -35,17 +35,25 @@ namespace EMS.WebApp.Services
         {
             var attachments = await _db.SysAttachScreenRoles
                 .Include(m => m.SysRole)
+                .AsNoTracking()
                 .ToListAsync();
 
-            // Manually populate RelatedScreens for each item
+            var allScreens = await _db.sys_screen_names
+                .AsNoTracking()
+                .ToListAsync();
+
+            var screenMap = allScreens.ToDictionary(s => s.screen_uid);
+
+            // In-memory population of RelatedScreens - avoids N+1 queries
             foreach (var attachment in attachments)
             {
                 if (!string.IsNullOrEmpty(attachment.screen_uid))
                 {
                     var screenIds = attachment.screen_uids;
-                    attachment.RelatedScreens = await _db.sys_screen_names
-                        .Where(s => screenIds.Contains(s.screen_uid))
-                        .ToListAsync();
+                    attachment.RelatedScreens = screenIds
+                        .Where(id => screenMap.ContainsKey(id))
+                        .Select(id => screenMap[id])
+                        .ToList();
                 }
             }
 

@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -11,9 +11,12 @@ namespace EMS.WebApp.Services
     {
         private readonly ApplicationDbContext _db;
 
-        public MedExaminationApprovalRepository(ApplicationDbContext db)
+        private readonly IUserPlantService? _userPlantService;
+
+        public MedExaminationApprovalRepository(ApplicationDbContext db, IUserPlantService? userPlantService = null)
         {
             _db = db;
+            _userPlantService = userPlantService;
         }
 
         public async Task<MedExaminationApprovalViewModel> GetApprovalDataAsync(
@@ -265,6 +268,9 @@ namespace EMS.WebApp.Services
 
         public async Task<int?> GetUserPlantIdAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantIdAsync(userName);
+
             var user = await _db.SysUsers
                 .FirstOrDefaultAsync(u => (u.adid == userName || u.email == userName || u.full_name == userName) && u.is_active);
 

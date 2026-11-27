@@ -5,7 +5,7 @@
 <!-- Include Master Common Styles -->
 <link href="~/css/master-common.css" rel="stylesheet" />
 
-<div class="master-container">
+<div class="master-container masters-page">
     <!-- Alert Container -->
     <div id="alertContainer"></div>
 
@@ -27,12 +27,12 @@
             </div>
             <div class="d-flex align-items-center gap-3">
                 <div class="position-relative">
-                    <input type="text" class="form-control" placeholder="Search departments..." id="searchBox" style="min-width: 250px; padding-left: 40px !important;" />
+                    <input type="text" class="form-control" placeholder="Search departments..." id="searchBox" aria-label="Search departments" style="min-width: 250px; padding-left: 40px !important;" />
                     <i class="bi bi-search position-absolute" style="left: 12px; top: 50%; transform: translateY(-50%); color: #6b7280;"></i>
                 </div>
                 <button id="btnCreate" class="btn btn-add-master">
                     <i class="bi bi-plus-lg"></i>
-                    Add Department Master
+                    Add Department
                 </button>
             </div>
         </div>
@@ -265,7 +265,7 @@
                 pageLength: 25,
                 responsive: true,
                 language: {
-                    emptyTable: '<div class="empty-state-master"><i class="bi bi-diagram-3"></i><h6>No Departments Found</h6><p>No department records are available. Click "Add Department Master" to create your first department.</p></div>',
+                    emptyTable: '<div class="empty-state-master"><i class="bi bi-diagram-3"></i><h6>No Departments Found</h6><p>No department records are available. Click "Add Department" to create your first department.</p></div>',
                     processing: '<div class="loading-spinner-master"></div> Processing...',
                     loadingRecords: '<div class="loading-spinner-master"></div> Loading...',
                     zeroRecords: '<div class="empty-state-master"><i class="bi bi-search"></i><h6>No Results Found</h6><p>No departments match your search criteria.</p></div>'
@@ -277,7 +277,7 @@
             });
 
             // Enhanced search functionality
-            $('#searchBox').on('keyup', function() {
+            $('#searchBox').on('input', function() {
                 tbl.search(this.value).draw();
             });
 
@@ -464,6 +464,7 @@
                 })
                 .always(function() {
                     isCheckingName = false;
+                    updateSubmitButton();   // re-evaluate now the check has finished
                 });
             }
 
@@ -510,14 +511,17 @@
             updateCharCount(deptNameInput, deptNameCharCount, 120);
             updateCharCount(dptDescTextarea, descCharCount, 250);
             updateCharCount(remarksTextarea, remarksCharCount, 250);
-            validateDepartmentName();
-            validateDescription();
-            validateRemarks();
+            // A new record opens clean; errors appear as the user types or presses Save
+            if (!(form.attr('action') || '').includes('Create')) {
+                validateDepartmentName();
+                validateDescription();
+                validateRemarks();
+            }
             updateSubmitButton();
 
             // Prevent form submission if validation fails
             form.on('submit', function(e) {
-                if (!validateDepartmentName() || !validateDescription() || !validateRemarks() || isCheckingName) {
+                if ([validateDepartmentName(), validateDescription(), validateRemarks()].some(valid => !valid) || isCheckingName) {
                     e.preventDefault();
                     return false;
                 }
@@ -564,7 +568,7 @@
 
             // Open Create Modal
             $('#btnCreate').click(function() {
-                showModalLoading('Add Department Master', '<i class="bi bi-plus-lg"></i>');
+                showModalLoading('Add Department', '<i class="bi bi-plus-lg"></i>');
 
                 $.get('@Url.Action("Create")')
                     .done(function(html) {
@@ -582,7 +586,7 @@
             // Open Edit Modal
             $('#tbldepartmentmaster').on('click', '.edit', function () {
                 const id = $(this).data('id');
-                showModalLoading('Edit Department Master', '<i class="bi bi-pencil"></i>');
+                showModalLoading('Edit Department', '<i class="bi bi-pencil"></i>');
 
                 $.get(`@Url.Action("Edit")/${id}`)
                     .done(function(html) {
@@ -601,7 +605,7 @@
             $('#tbldepartmentmaster').on('click', '.view', function (e) {
                 e.stopPropagation();
                 const id = $(this).data('id');
-                showModalLoading('View Department Master', '<i class="bi bi-eye"></i>');
+                showModalLoading('View Department', '<i class="bi bi-eye"></i>');
 
                 $.get(`@Url.Action("Details")/${id}`)
                     .done(function(html) {

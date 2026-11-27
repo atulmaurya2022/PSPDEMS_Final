@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Reflection;
@@ -79,7 +79,7 @@ namespace EMS.WebApp.Services
         }
 
         public async Task<List<SysScreenName>> ListAsync() =>
-          await _db.sys_screen_names.ToListAsync();
+          await _db.sys_screen_names.AsNoTracking().ToListAsync();
 
         public async Task<SysScreenName> GetByIdAsync(int id) =>
           await _db.sys_screen_names.FindAsync(id);

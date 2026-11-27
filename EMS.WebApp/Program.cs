@@ -109,21 +109,25 @@ builder.Services.AddScoped<IAuthorizationHandler, ScreenAccessHandler>();
 builder.Services.AddHostedService<ExpiredMedicineBackgroundService>();
 builder.Services.AddSingleton<IEncryptionService, EncryptionService>();
 builder.Services.AddScoped<IMedicalDataMaskingService, MedicalDataMaskingService>();
+builder.Services.AddScoped<IUserPlantService, UserPlantService>();
+builder.Services.AddScoped<IMedicineStockService, MedicineStockService>();
 builder.Services.AddMemoryCache();
 // audit services
+builder.Services.AddSingleton<IAuditQueue, AuditQueue>();
 builder.Services.AddScoped<IAuditService, AuditService>();
 builder.Services.AddScoped<IAuditLogRepository, AuditLogRepository>();
 builder.Services.AddScoped<IAuditCleanupService, AuditCleanupService>();
 
 // Program.cs or Startup.cs
 builder.Services.AddScoped<IDiagnosisCensusReportService, DiagnosisCensusReportService>();
-// IStoreIndentRepository already registered in your app — used for GetUserPlantIdAsync
+// IStoreIndentRepository already registered in your app â€” used for GetUserPlantIdAsync
 
 //Email service
 builder.Services.AddScoped<IEmailService, EmailService>(); // <-- THIS FIXES THE ERROR
 
 // Background Services
 builder.Services.AddHostedService<AuditCleanupBackgroundService>();
+builder.Services.AddHostedService<AuditQueueProcessorBackgroundService>();
 builder.Services.AddHttpContextAccessor();
 // ADD ERROR HANDLING SERVICE
 builder.Services.AddErrorHandling();
@@ -204,7 +208,12 @@ builder.Services.AddAuthentication(options =>
 })
 .AddNegotiate();
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    // Same role test the dashboard uses to recognise an administrator
+    options.AddPolicy("AdminOnly", policy => policy.RequireAssertion(context =>
+        (context.User.FindFirst("RoleName")?.Value ?? "").Contains("admin", StringComparison.OrdinalIgnoreCase)));
+});
 
 // Session configuration with enhanced security
 builder.Services.AddSession(options =>

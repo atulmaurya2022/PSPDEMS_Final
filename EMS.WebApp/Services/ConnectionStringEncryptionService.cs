@@ -1,4 +1,4 @@
-﻿namespace EMS.WebApp.Services
+namespace EMS.WebApp.Services
 {
     public class ConnectionStringEncryptionService : IConnectionStringEncryptionService
     {
@@ -45,6 +45,19 @@
                 // Remove connection prefix and decrypt using existing service
                 var actualEncrypted = encryptedConnectionString.Substring(CONNECTION_PREFIX.Length);
                 var decrypted = _encryptionService.Decrypt(actualEncrypted);
+                if (decrypted != null)
+                {
+                    // Normalize accidental double backslashes in instance names (e.g. "localhost\\SQLEXPRESS")
+                    // while preserving named pipe format ("\\.\pipe\")
+                    if (decrypted.Contains(@"localhost\\"))
+                    {
+                        decrypted = decrypted.Replace(@"localhost\\", @"localhost\");
+                    }
+                    if (decrypted.Contains(@".\\") && !decrypted.Contains(@"\\.\pipe"))
+                    {
+                        decrypted = decrypted.Replace(@".\\", @".\");
+                    }
+                }
                 return decrypted ?? encryptedConnectionString;
             }
             catch (Exception ex)

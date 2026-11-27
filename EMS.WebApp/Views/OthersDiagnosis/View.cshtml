@@ -1,84 +1,63 @@
-﻿@model EMS.WebApp.Data.OthersDiagnosisDetailsViewModel
+@model EMS.WebApp.Data.OthersDiagnosisDetailsViewModel
 @{
     ViewData["Title"] = $"Diagnosis - {Model.PatientName}";
     var shouldMaskData = ViewBag.ShouldMaskData ?? true;
     var userRole = ViewBag.UserRole ?? "";
 }
 
-<!-- Store masking information -->
-<input type="hidden" id="shouldMaskData" value="@shouldMaskData.ToString().ToLower()" />
-<input type="hidden" id="userRole" value="@userRole" />
+<!-- Include Master Common Styles -->
+<link href="~/css/master-common.css" rel="stylesheet" />
+<link href="~/css/diagnosis.css" rel="stylesheet" asp-append-version="true" />
 
-<div class="container-fluid">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="h4 mb-1">
-                <i class="bi bi-clipboard2-pulse text-primary me-2"></i>
-                Diagnosis Details
-                @if (shouldMaskData)
-                {
-                    <span class="badge bg-warning text-dark ms-2">
-                        <i class="bi bi-shield-lock"></i> Limited Access
-                    </span>
-                }
-                <!-- Visit Type and Status Badges -->
-                <div class="mt-2">
-                    @if (Model.VisitType == "First Aid or Emergency")
+<div class="master-container diag-page diag-others">
+    <!-- Store masking information -->
+    <input type="hidden" id="shouldMaskData" value="@shouldMaskData.ToString().ToLower()" />
+    <input type="hidden" id="userRole" value="@userRole" />
+
+    <div id="alertContainer"></div>
+
+    <!-- Master Header -->
+    <div class="master-header">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="flex-grow-1">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-master">
+                        <li class="breadcrumb-item">Home</li>
+                        <li class="breadcrumb-item"><a href="@Url.Action("Index", "OthersDiagnosis")">Doctor Diagnosis - Others</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">@Model.TreatmentId - @Model.PatientName</li>
+                    </ol>
+                </nav>
+                <h1 class="master-title">
+                    <i class="bi bi-clipboard2-pulse"></i>
+                    Diagnosis: @Model.PatientName
+                    @if (Model.ApprovalStatus == "Pending")
                     {
-                        <span class="badge bg-danger fs-6 me-2">🚨 Emergency Visit</span>
+                        <span class="badge bg-warning text-dark fs-6 ms-2">Pending Approval</span>
                     }
-                    else
+                    else if (Model.ApprovalStatus == "Approved")
                     {
-                        <span class="badge bg-info fs-6 me-2">Regular Visit</span>
+                        <span class="badge bg-success fs-6 ms-2">Approved</span>
                     }
-                    
-                    @switch (Model.ApprovalStatus)
+                    else if (Model.ApprovalStatus == "Rejected")
                     {
-                        case "Pending":
-                            <span class="badge bg-warning text-dark fs-6">
-                                <i class="bi bi-clock"></i> Pending Approval
-                            </span>
-                            break;
-                        case "Approved":
-                            <span class="badge bg-success fs-6">
-                                <i class="bi bi-check-circle"></i> Approved
-                            </span>
-                            break;
-                        case "Rejected":
-                            <span class="badge bg-danger fs-6">
-                                <i class="bi bi-x-circle"></i> Rejected
-                            </span>
-                            break;
+                        <span class="badge bg-danger fs-6 ms-2">Rejected</span>
                     }
-                </div>
-            </h2>
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb small">
-                    <li class="breadcrumb-item">
-                        <a href="@Url.Action("Index", "OthersDiagnosis")">
-                            <i class="bi bi-list-ul me-1"></i>Diagnosis List
-                        </a>
-                    </li>
-                    <li class="breadcrumb-item active">@Model.TreatmentId - @Model.PatientName</li>
-                </ol>
-            </nav>
-        </div>
-        <div class="btn-group">
-            <a href="@Url.Action("Index", "OthersDiagnosis")" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left me-1"></i>Back to List
-            </a>
-            @if (!shouldMaskData)
-            {
-                <a href="@Url.Action("Add", "OthersDiagnosis")" class="btn btn-primary btn-sm">
-                    <i class="bi bi-plus-lg me-1"></i>Add New
+                </h1>
+                <p class="master-subtitle">Treatment ID: @Model.TreatmentId | Visited: @Model.VisitDate.ToString("dd-MMM-yyyy HH:mm")</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <a href="@Url.Action("Index", "OthersDiagnosis")" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back to List
                 </a>
-            }
+                @if (!shouldMaskData)
+                {
+                    <a href="@Url.Action("Add", "OthersDiagnosis")" class="btn btn-primary">
+                        <i class="bi bi-plus-lg me-1"></i> New Diagnosis
+                    </a>
+                }
+            </div>
         </div>
     </div>
-
-    <!-- Alert Container -->
-    <div id="alertContainer"></div>
 
     <!-- ======= NEW: Access Warning for Masked Users ======= -->
     @if (shouldMaskData)
@@ -93,10 +72,10 @@
     }
 
     <!-- Patient & Diagnosis Info -->
-    <div class="row mb-4">
+    <div class="row g-3 mb-4">
         <div class="col-md-6">
-            <div class="glass p-3">
-                <h6 class="mb-3 text-primary">
+            <div class="card border p-3 shadow-none h-100">
+                <h6 class="mb-3 diag-section-title">
                     <i class="bi bi-person-fill me-2"></i>Patient Information
                 </h6>
                 <div class="row g-2 small">
@@ -128,8 +107,8 @@
             </div>
         </div>
         <div class="col-md-6">
-            <div class="glass p-3">
-                <h6 class="mb-3 text-success">
+            <div class="card border p-3 shadow-none h-100">
+                <h6 class="mb-3 diag-section-title">
                     <i class="bi bi-clipboard2-pulse-fill me-2"></i>Diagnosis Information
                     @if (shouldMaskData)
                     {
@@ -151,11 +130,11 @@
                         <div class="fw-medium">
                             @if (Model.VisitType == "First Aid or Emergency")
                             {
-                                <span class="text-danger">🚨 @Model.VisitType</span>
+                                <span class="badge bg-danger-subtle text-danger border border-danger">@Model.VisitType</span>
                             }
                             else
                             {
-                                <span class="text-info">@Model.VisitType</span>
+                                <span class="badge bg-primary-subtle text-primary border border-primary">@Model.VisitType</span>
                             }
                         </div>
                     </div>
@@ -165,16 +144,16 @@
                             @switch (Model.ApprovalStatus)
                             {
                                 case "Pending":
-                                    <span class="text-warning">⏳ Pending Approval</span>
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>Pending</span>
                                     break;
                                 case "Approved":
-                                    <span class="text-success">✅ Approved</span>
+                                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Approved</span>
                                     break;
                                 case "Rejected":
-                                    <span class="text-danger">❌ Rejected</span>
+                                    <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Rejected</span>
                                     break;
                                 default:
-                                    <span class="text-muted">@Model.ApprovalStatus</span>
+                                    <span class="badge bg-secondary">@Model.ApprovalStatus</span>
                                     break;
                             }
                         </div>
@@ -241,8 +220,8 @@
     @if (Model.ApprovalStatus == "Approved" && !string.IsNullOrEmpty(Model.ApprovedBy))
     {
         <div class="mb-4">
-            <div class="glass p-3 border-success border-2">
-                <h6 class="mb-3 text-success">
+            <div class="card border-success border-2 p-3 shadow-none">
+                <h6 class="mb-3 diag-section-title">
                     <i class="bi bi-check-circle-fill me-2"></i>Approval Information
                 </h6>
                 <div class="row g-2 small">
@@ -262,8 +241,8 @@
     @if (Model.ApprovalStatus == "Rejected")
     {
         <div class="mb-4">
-            <div class="glass p-3 border-danger border-2">
-                <h6 class="mb-3 text-danger">
+            <div class="card border-danger border-2 p-3 shadow-none">
+                <h6 class="mb-3 diag-section-title">
                     <i class="bi bi-x-circle-fill me-2"></i>Rejection Information
                 </h6>
                 <div class="row g-2 small">
@@ -289,37 +268,20 @@
         </div>
     }
 
-    @* @if (Model.ApprovalStatus == "Pending")
-    {
-        <div class="mb-4">
-            <div class="glass p-3 border-warning border-2">
-                <h6 class="mb-3 text-warning">
-                    <i class="bi bi-clock-fill me-2"></i>Pending Approval
-                </h6>
-                <div class="alert alert-warning d-flex align-items-center mb-0">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                    <div>
-                        This emergency diagnosis is awaiting doctor approval. The prescribed medicines will be available once approved.
-                    </div>
-                </div>
-            </div>
-        </div>
-    } *@
-
     <!-- Diagnosed Diseases -->
     <div class="mb-4">
-        <div class="glass p-3">
-            <h6 class="mb-3 text-warning">
-                <i class="bi bi-bug-fill me-2"></i>Diagnosed Diseases
-                <span class="badge bg-warning text-dark ms-2">@(Model.Diseases?.Count ?? 0)</span>
+        <div class="card border p-3 shadow-none">
+            <h6 class="mb-3 diag-section-title">
+                <i class="bi bi-clipboard-pulse me-2"></i>Diagnosed Diseases
+                <span class="badge bg-secondary ms-2">@(Model.Diseases?.Count ?? 0)</span>
             </h6>
             @if (Model.Diseases?.Any() == true)
             {
                 <div class="d-flex flex-wrap gap-2">
                     @foreach (var disease in Model.Diseases)
                     {
-                        <span class="badge bg-warning text-dark fs-6 p-2" title="@disease.DiseaseDescription">
-                            @disease.DiseaseName
+                        <span class="badge bg-primary-subtle text-primary border border-primary px-3 py-2 fs-6" title="@disease.DiseaseDescription">
+                            <i class="bi bi-check2-circle me-1"></i>@disease.DiseaseName
                         </span>
                     }
                 </div>
@@ -335,11 +297,11 @@
     </div>
 
     <!-- Prescribed Medicines -->
-    <div class="mb-4">
-        <div class="glass p-3">
-            <h6 class="mb-3 text-info">
+    <div class="master-card mb-4 p-0 overflow-hidden">
+        <div class="p-3 border-bottom bg-light d-flex justify-content-between align-items-center">
+            <h6 class="mb-0 diag-section-title">
                 <i class="bi bi-capsule me-2"></i>Prescribed Medicines
-                <span class="badge bg-info ms-2">@(Model.Medicines?.Count ?? 0)</span>
+                <span class="badge bg-primary ms-2">@(Model.Medicines?.Count ?? 0)</span>
                 @if (shouldMaskData && Model.Medicines?.Any() == true)
                 {
                     <span class="badge bg-warning text-dark ms-2">
@@ -366,14 +328,16 @@
                     </span>
                 }
             </h6>
+        </div>
 
+        <div class="p-3">
             @if (Model.Medicines?.Any() == true)
             {
                 <div class="table-responsive">
-                    <table class="table table-sm glass-table w-100 align-middle">
-                        <thead>
-                            <tr class="table-info">
-                                <th style="width:60px">#</th>
+                    <table id="tblMedicines" class="table table-hover align-middle mb-0 w-100">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width:60px" class="text-center">#</th>
                                 <th>
                                     Medicine Name
                                     @if (shouldMaskData)
@@ -381,15 +345,15 @@
                                         <i class="bi bi-eye-slash text-warning ms-1" title="Medicine names are masked"></i>
                                     }
                                 </th>
-                                <th style="width:100px">Quantity</th>
-                                <th style="width:120px">Dose</th>
+                                <th style="width:100px" class="text-center">Quantity</th>
+                                <th style="width:120px" class="text-center">Dose</th>
                                 <th>Instructions</th>
                                 @if (Model.Medicines.Any(m => !string.IsNullOrEmpty(m.CompanyName)))
                                 {
-                                    <th style="width:120px">Company</th>
+                                    <th style="width:140px">Company</th>
                                 }
                                 <!-- Status column for medicines -->
-                                <th style="width:100px">Status</th>
+                                <th style="width:110px" class="text-center">Status</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -397,7 +361,7 @@
                             {
                                 var medicine = Model.Medicines[i];
                                 <tr class="@(Model.ApprovalStatus == "Pending" ? "table-warning" : Model.ApprovalStatus == "Rejected" ? "table-danger" : "")">
-                                    <td class="text-center">@(i + 1)</td>
+                                    <td class="text-center text-muted small">@(i + 1)</td>
                                     <td class="fw-medium @(shouldMaskData ? "text-warning" : "")">
                                         @{
                                             // ======= FIXED: Proper medicine name display with masking =======
@@ -406,12 +370,12 @@
                                         @displayMedicineName
                                     </td>
                                     <td class="text-center">
-                                        <span class="badge bg-light text-dark">@medicine.Quantity</span>
+                                        <span class="badge bg-light text-dark border">@medicine.Quantity</span>
                                     </td>
                                     <td class="text-center">
-                                        <span class="badge bg-primary">@medicine.Dose</span>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary">@medicine.Dose</span>
                                     </td>
-                                    <td>
+                                    <td class="small">
                                         @{
                                             // ======= FIXED: Clean instructions display without encrypted data =======
                                             var cleanInstructions = shouldMaskData ? "*****" : medicine.Dose;
@@ -438,7 +402,7 @@
                                         <td class="small text-muted">@(medicine.CompanyName ?? "N/A")</td>
                                     }
                                     <!-- Medicine status -->
-                                    <td>
+                                    <td class="text-center">
                                         @switch (Model.ApprovalStatus)
                                         {
                                             case "Pending":
@@ -490,12 +454,12 @@
     @if (!string.IsNullOrWhiteSpace(Model.Remarks))
     {
         <div class="mb-4">
-            <div class="glass p-3">
-                <h6 class="mb-3 text-secondary">
+            <div class="card border p-3 shadow-none">
+                <h6 class="mb-2 diag-section-title">
                     <i class="bi bi-chat-square-text-fill me-2"></i>Remarks
                 </h6>
                 <div class="bg-light p-3 rounded border-start border-primary border-4">
-                    <p class="mb-0">@Model.Remarks</p>
+                    <p class="mb-0 text-dark">@Model.Remarks</p>
                 </div>
             </div>
         </div>
@@ -667,172 +631,3 @@
         }
     </style>
 }
-
-<style>
-    .glass {
-        background: rgba(255, 255, 255, 0.30);
-        backdrop-filter: blur(6px);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-    }
-
-    .glass-table {
-        background: rgba(255, 255, 255, 0.20);
-        backdrop-filter: blur(6px);
-    }
-
-        .glass-table th {
-            background: rgba(255, 255, 255, 0.1);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .glass-table td {
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-    .breadcrumb {
-        background: none;
-        padding: 0;
-        margin: 0;
-    }
-
-    .breadcrumb-item + .breadcrumb-item::before {
-        content: "›";
-        color: #6c757d;
-    }
-
-    .badge {
-        font-size: 0.8em;
-    }
-
-    /* Approval status specific styling */
-    .border-success {
-        border-color: #198754 !important;
-    }
-
-    .border-danger {
-        border-color: #dc3545 !important;
-    }
-
-    .border-warning {
-        border-color: #ffc107 !important;
-    }
-
-    .border-2 {
-        border-width: 2px !important;
-    }
-
-    /* Table row highlighting based on approval status */
-    .table-warning {
-        background-color: rgba(255, 193, 7, 0.1) !important;
-    }
-
-    .table-danger {
-        background-color: rgba(220, 53, 69, 0.1) !important;
-    }
-
-    /* Badge improvements */
-    .fs-6 {
-        font-size: 1rem !important;
-    }
-
-    /* Status indicators */
-    .text-success {
-        color: #198754 !important;
-    }
-
-    .text-danger {
-        color: #dc3545 !important;
-    }
-
-    .text-warning {
-        color: #ffc107 !important;
-    }
-
-    /* Approval information boxes */
-    .bg-danger.bg-opacity-10 {
-        background-color: rgba(220, 53, 69, 0.1) !important;
-    }
-
-    /* ======= FIXED: Masking specific styles ======= */
-    .masked-data {
-        position: relative;
-        font-family: monospace;
-        letter-spacing: 2px;
-        animation: pulse 2s infinite;
-    }
-
-    .masked-data::after {
-        content: " 🔒";
-        font-size: 0.7em;
-        opacity: 0.7;
-    }
-
-    @@keyframes pulse {
-        0% { opacity: 1; }
-        50% { opacity: 0.7; }
-        100% { opacity: 1; }
-    }
-
-    /* Visual indicators for masked fields */
-    .bi-eye-slash, .bi-shield-lock {
-        font-size: 0.8em;
-        opacity: 0.7;
-    }
-
-    /* Warning banner styling */
-    .alert-info .bi-info-circle {
-        font-size: 1.2em;
-    }
-
-    /* Privacy notice styling */
-    .bg-warning.bg-opacity-10 {
-        background-color: rgba(255, 193, 7, 0.1) !important;
-    }
-
-    .border-3 {
-        border-width: 3px !important;
-    }
-
-    /* Auto-refresh indicator for pending status */
-    @if (Model.ApprovalStatus == "Pending")
-    {
-        <text>
-        .badge.bg-warning {
-            animation: pulse 2s infinite;
-        }
-        </text>
-    }
-
-    /* Responsive improvements */
-    @@media (max-width: 768px) {
-        .badge.fs-6 {
-            font-size: 0.8rem !important;
-        }
-        
-        .table-responsive {
-            font-size: 0.9rem;
-        }
-
-        /* Stack masking indicators on mobile */
-        .bi-eye-slash, .bi-shield-lock {
-            display: block;
-            margin-top: 2px;
-        }
-    }
-
-    /* ======= NEW: Enhanced visual feedback for decryption issues ======= */
-    .decryption-error {
-        background-color: #fff3cd;
-        border: 1px solid #ffeaa7;
-        border-radius: 4px;
-        padding: 4px 8px;
-        font-family: monospace;
-        font-size: 0.8rem;
-        color: #856404;
-    }
-
-    .decryption-error::before {
-        content: "🔐 ";
-        font-size: 0.9em;
-    }
-</style>

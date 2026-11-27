@@ -1,51 +1,52 @@
-﻿using EMS.WebApp.Services;
+using EMS.WebApp.Models;
+using EMS.WebApp.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EMS.WebApp.Controllers
 {
-    [Authorize]
+    [Authorize(Policy = "AdminOnly")]
     public class TestEncryptionController : Controller
     {
         private readonly IConnectionStringEncryptionService _connectionEncryptionService;
+        private readonly IWebHostEnvironment _env;
 
-        public TestEncryptionController(IConnectionStringEncryptionService connectionEncryptionService)
+        public TestEncryptionController(
+            IConnectionStringEncryptionService connectionEncryptionService,
+            IWebHostEnvironment env)
         {
             _connectionEncryptionService = connectionEncryptionService;
+            _env = env;
         }
 
         [HttpGet]
-        public IActionResult EncryptConnectionString()
+        public IActionResult Index()
         {
+            return View(new TestEncryptionViewModel());
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Index(TestEncryptionViewModel model)
+        {
+            if (string.IsNullOrWhiteSpace(model.ConnectionString))
+            {
+                model.ErrorMessage = "Please enter a connection string to encrypt and test.";
+                return View(model);
+            }
+
             try
             {
-                // Your current connection string
-                var originalConnectionString = "Server=10.35.14.204,50001;Initial Catalog=PSPDEMS;User ID=PSPDEMSUser;Password=Pspd@2025;TrustServerCertificate=True;MultipleActiveResultSets=true";
-
-                // Encrypt it
-                var encrypted = _connectionEncryptionService.EncryptConnectionString(originalConnectionString);
-
-                // Test decryption
-                var decrypted = _connectionEncryptionService.DecryptConnectionString(encrypted);
-
-                return Json(new
-                {
-                    Success = true,
-                    Original = originalConnectionString,
-                    Encrypted = encrypted,
-                    Decrypted = decrypted,
-                    TestPassed = originalConnectionString == decrypted,
-                    Instructions = "Copy the 'Encrypted' value above and paste it into your appsettings.json DefaultConnection"
-                });
+                model.Encrypted = _connectionEncryptionService.EncryptConnectionString(model.ConnectionString);
+                model.Decrypted = _connectionEncryptionService.DecryptConnectionString(model.Encrypted);
+                model.TestPassed = model.ConnectionString == model.Decrypted;
             }
             catch (Exception ex)
             {
-                return Json(new
-                {
-                    Success = false,
-                    Error = ex.Message
-                });
+                model.ErrorMessage = ex.Message;
             }
+
+            return View(model);
         }
     }
 }

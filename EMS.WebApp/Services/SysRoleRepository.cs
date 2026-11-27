@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace EMS.WebApp.Services
@@ -9,7 +9,7 @@ namespace EMS.WebApp.Services
         public SysRoleRepository(ApplicationDbContext db) => _db = db;
 
         public async Task<List<SysRole>> ListAsync() =>
-          await _db.SysRoles.ToListAsync();
+          await _db.SysRoles.AsNoTracking().ToListAsync();
 
         public async Task<SysRole> GetByIdAsync(int id) =>
           await _db.SysRoles.FindAsync(id);

@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 
 namespace EMS.WebApp.Services
 {
@@ -63,6 +63,7 @@ namespace EMS.WebApp.Services
         Task<bool> IsUserAuthorizedForExpiredMedicineAsync(int expiredMedicineId, int userPlantId, string? userRole = null);
 
         // NEW: Source type validation methods
+        bool CanUserAccessSourceType(string sourceType, string? userRole);
         Task<bool> CanUserAccessSourceTypeAsync(string sourceType, string? userRole);
         Task<List<string>> GetAccessibleSourceTypesAsync(string? userRole);
 

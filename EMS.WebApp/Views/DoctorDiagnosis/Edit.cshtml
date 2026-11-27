@@ -1,50 +1,72 @@
 @model EMS.WebApp.Services.PrescriptionEditViewModel
 @{
-    ViewData["Title"] = "Edit Prescription";
+    ViewData["Title"] = $"Edit Prescription #{Model.PrescriptionId}";
     var shouldMaskData = ViewBag.ShouldMaskData ?? true;
     var userRole = ViewBag.UserRole ?? "";
 }
 
-<div id="alertContainer"></div>
+<!-- Include Master Common Styles -->
+<link href="~/css/master-common.css" rel="stylesheet" />
+<link href="~/css/diagnosis.css" rel="stylesheet" asp-append-version="true" />
 
-<!-- Store masking information -->
-<input type="hidden" id="shouldMaskData" value="@shouldMaskData.ToString().ToLower()" />
-<input type="hidden" id="userRole" value="@userRole" />
-<input type="hidden" id="prescriptionId" value="@Model.PrescriptionId" />
+<div class="master-container diag-page">
+    <div id="alertContainer" class="diag-toast"></div>
 
-<!-- Edit Prescription Page -->
-<div class="glass p-4 shadow-sm">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="h5 mb-1">
-                Edit Prescription #@Model.PrescriptionId
-                <span class="badge bg-warning text-dark ms-2">@Model.ApprovalStatus</span>
-            </h2>
-            <small class="text-muted">
-                Originally created by @Model.CreatedBy on @Model.PrescriptionDate.ToString("dd-MMM-yyyy HH:mm")
-            </small>
-            @if (!string.IsNullOrEmpty(Model.RejectionReason))
-            {
-                <div class="alert alert-danger mt-2 mb-0">
-                    <strong>Rejection Reason:</strong> @Model.RejectionReason
-                </div>
-            }
-        </div>
+    <!-- Store masking information -->
+    <input type="hidden" id="shouldMaskData" value="@shouldMaskData.ToString().ToLower()" />
+    <input type="hidden" id="userRole" value="@userRole" />
+    <input type="hidden" id="prescriptionId" value="@Model.PrescriptionId" />
 
-        <div>
-            <a href="@Url.Action("Index", "DoctorDiagnosis")" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left me-1"></i>Back to List
-            </a>
+    <!-- Master Header -->
+    <div class="master-header">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+            <div class="flex-grow-1">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb breadcrumb-master">
+                        <li class="breadcrumb-item">Home</li>
+                        <li class="breadcrumb-item"><a href="@Url.Action("Index", "DoctorDiagnosis")">Doctor Diagnoses</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Edit Prescription</li>
+                    </ol>
+                </nav>
+                <h1 class="master-title">
+                    <i class="bi bi-pencil-square"></i>
+                    Edit Prescription #@Model.PrescriptionId
+                    @if (Model.ApprovalStatus == "Pending")
+                    {
+                        <span class="badge bg-warning text-dark fs-6 ms-2">Pending Approval</span>
+                    }
+                    else if (Model.ApprovalStatus == "Rejected")
+                    {
+                        <span class="badge bg-danger fs-6 ms-2">Rejected</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary fs-6 ms-2">@Model.ApprovalStatus</span>
+                    }
+                </h1>
+                <p class="master-subtitle">Originally created by @Model.CreatedBy on @Model.PrescriptionDate.ToString("dd-MMM-yyyy HH:mm")</p>
+                @if (!string.IsNullOrEmpty(Model.RejectionReason))
+                {
+                    <div class="alert alert-danger mt-2 mb-0 py-2 px-3 small">
+                        <strong>Rejection Reason:</strong> @Model.RejectionReason
+                    </div>
+                }
+            </div>
+            <div>
+                <a href="@Url.Action("Index", "DoctorDiagnosis")" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i> Back to List
+                </a>
+            </div>
         </div>
     </div>
 
     <!-- Employee and Patient Details -->
-    <div class="row gy-4 mb-4" id="empDetailsSection">
+    <div class="row g-3 mb-3" id="empDetailsSection">
         <div class="col-lg-6">
-            <div class="glass p-3 h-100">
-                <h6 class="mb-3">
-                    <i class="bi bi-person-badge"></i> Employee Details (Read-only)
-                </h6>
+            <div class="card p-3 h-100">
+                        <h6 class="mb-3 fw-semibold">
+                            <i class="bi bi-person-badge me-1"></i> Employee Details (Read-only)
+                        </h6>
                 <div class="row g-2 small">
                     <div class="col-6">
                         <label class="form-label text-muted mb-0">Employee ID</label>
@@ -82,16 +104,16 @@
             </div>
         </div>
 
-        <!-- NEW: Patient Information Section -->
+        <!-- Patient Information Section -->
         <div class="col-lg-6">
-            <div class="glass p-3 h-100">
+            <div class="card p-3 h-100">
                 @{
                     var dependentInfo = GetDependentInfoFromRemarks(Model.Remarks);
                 }
                 @if (dependentInfo.IsDependent)
                 {
-                    <h6 class="mb-3">
-                        <i class="bi bi-people"></i> Patient Information (Dependent)
+                    <h6 class="mb-3 fw-semibold">
+                        <i class="bi bi-people me-1"></i> Patient Information (Dependent)
                     </h6>
                     <div class="row g-2 small">
                         <div class="col-6">
@@ -112,17 +134,17 @@
                         </div>
                     </div>
 
-                    <div class="mt-3 p-2 rounded" style="background: rgba(13, 110, 253, 0.1);">
+                    <div class="mt-2 p-2 rounded bg-light border">
                         <p class="text-primary small mb-0">
                             <i class="bi bi-info-circle me-1"></i>
-                            <strong>Note:</strong> This prescription is for the employee's dependent: <strong>@dependentInfo.Name</strong>
+                            <strong>Note:</strong> Prescription for dependent: <strong>@dependentInfo.Name</strong>
                         </p>
                     </div>
                 }
                 else
                 {
-                    <h6 class="mb-3">
-                        <i class="bi bi-person-check"></i> Patient Information (Employee - Self)
+                    <h6 class="mb-3 fw-semibold">
+                        <i class="bi bi-person-check me-1"></i> Patient Information (Employee - Self)
                     </h6>
                     <div class="row g-2 small">
                         <div class="col-12">
@@ -131,10 +153,10 @@
                         </div>
                     </div>
 
-                    <div class="mt-3 p-2 rounded" style="background: rgba(25, 135, 84, 0.1);">
+                    <div class="mt-2 p-2 rounded bg-light border">
                         <p class="text-success small mb-0">
                             <i class="bi bi-check-circle me-1"></i>
-                            This prescription is for the employee themselves.
+                            Prescription is for the employee themselves.
                         </p>
                     </div>
                 }
@@ -143,9 +165,9 @@
 
         <!-- Prescription Information Section -->
         <div class="col-lg-12">
-            <div class="glass p-3">
-                <h6 class="mb-3">
-                    <i class="bi bi-info-circle"></i> Prescription Information
+            <div class="card p-3">
+                <h6 class="mb-2 fw-semibold">
+                    <i class="bi bi-info-circle me-1"></i> Prescription Context
                 </h6>
                 <div class="row g-2 small">
                     <div class="col-md-3">
@@ -179,8 +201,8 @@
                     </div>
                 </div>
 
-                <div class="mt-3 p-2 rounded" style="background: rgba(255, 193, 7, 0.1);">
-                    <small class="text-warning">
+                <div class="mt-2 p-2 rounded bg-warning-subtle border border-warning-subtle">
+                    <small class="text-dark">
                         <i class="bi bi-exclamation-triangle me-1"></i>
                         <strong>Note:</strong> After editing, this prescription will be reset to "Pending" status for doctor approval.
                     </small>
@@ -189,91 +211,99 @@
         </div>
     </div>
 
-    <!-- Editable Fields -->
-    <div class="row g-3 mb-4">
-        <!-- UPDATED: Patient Status - not required, default --Select Status-- -->
-        <div class="col-md-3">
-            <label class="form-label" for="patientStatus">Patient Status</label>
-            <select id="patientStatus" class="form-select glass">
-                @{
-                    var patientStatusOptions = new List<string> { "On Duty", "Off Duty", "From BPL School", "Guest House" };
-                    var currentPatientStatus = Model.PatientStatus;
-                }
-                <option value="">--Select Status--</option>
-                @foreach (var status in patientStatusOptions)
-                {
-                    if (status == currentPatientStatus)
-                    {
-                        <option value="@status" selected>@status</option>
-                    }
-                    else
-                    {
-                        <option value="@status">@status</option>
-                    }
-                }
-            </select>
+    <!-- Editable Fields and Actions -->
+    <div class="master-card mb-3">
+        <div class="card-header bg-white border-bottom py-2 px-3">
+            <h6 class="mb-0 diag-section-title">
+                <i class="bi bi-activity me-1"></i> Clinical Examination & Vital Signs
+            </h6>
         </div>
+        <div class="card-body p-3">
+            <div class="row g-3 mb-3">
+                <!-- UPDATED: Patient Status - not required, default --Select Status-- -->
+                <div class="col-md-3">
+                    <label class="form-label form-label-master" for="patientStatus">Patient Status</label>
+                    <select id="patientStatus" class="form-select">
+                        @{
+                            var patientStatusOptions = new List<string> { "On Duty", "Off Duty", "From BPL School", "Guest House" };
+                            var currentPatientStatus = Model.PatientStatus;
+                        }
+                        <option value="">--Select Status--</option>
+                        @foreach (var status in patientStatusOptions)
+                        {
+                            if (status == currentPatientStatus)
+                            {
+                                <option value="@status" selected>@status</option>
+                            }
+                            else
+                            {
+                                <option value="@status">@status</option>
+                            }
+                        }
+                    </select>
+                </div>
 
-        <!-- Vital Signs -->
-        <div class="col-md-3">
-            <label class="form-label" for="bloodPressure">Blood Pressure</label>
-            <input id="bloodPressure" class="form-control glass" value="@Model.BloodPressure"
-                   onkeyup="this.value = this.value.replace(/[^0-9\/]/g, '');"
-                   placeholder="e.g. 120/80" @(shouldMaskData ? "disabled" : "") />
-        </div>
-        <div class="col-md-3">
-            <label class="form-label" for="pulse">Pulse</label>
-            <input id="pulse" class="form-control glass" value="@Model.Pulse"
-                   onkeyup="this.value = this.value.replace(/[^a-zA-Z0-9.\s]/g, '');"
-                   placeholder="e.g. 72 bpm" @(shouldMaskData ? "disabled" : "") />
-        </div>
-        <div class="col-md-3">
-            <label class="form-label" for="temperature">Temperature</label>
-            <input id="temperature" class="form-control glass" value="@Model.Temperature"
-                   onkeyup="this.value = this.value.replace(/[^a-zA-Z0-9.]/g, '');"
-                   placeholder="e.g. 98.6°F" @(shouldMaskData ? "disabled" : "") />
+                <!-- Vital Signs -->
+                <div class="col-md-3">
+                    <label class="form-label form-label-master" for="bloodPressure">Blood Pressure</label>
+                    <input id="bloodPressure" class="form-control" value="@Model.BloodPressure"
+                           onkeyup="this.value = this.value.replace(/[^0-9\/]/g, '');"
+                           placeholder="e.g. 120/80" @(shouldMaskData ? "disabled" : "") />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label form-label-master" for="pulse">Pulse Rate</label>
+                    <input id="pulse" class="form-control" value="@Model.Pulse"
+                           onkeyup="this.value = this.value.replace(/[^a-zA-Z0-9.\s]/g, '');"
+                           placeholder="e.g. 72 bpm" @(shouldMaskData ? "disabled" : "") />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label form-label-master" for="temperature">Body Temperature</label>
+                    <input id="temperature" class="form-control" value="@Model.Temperature"
+                           onkeyup="this.value = this.value.replace(/[^a-zA-Z0-9.]/g, '');"
+                           placeholder="e.g. 98.6°F" @(shouldMaskData ? "disabled" : "") />
+                </div>
+            </div>
+
+            <!-- Edit Actions -->
+            @if (!shouldMaskData)
+            {
+                <div class="d-flex flex-wrap gap-2 justify-content-end border-top pt-3">
+                    <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editPrescriptionModal">
+                        <i class="bi bi-pencil-square"></i> Edit Prescription Details
+                    </button>
+                    <button class="btn btn-primary" id="saveChangesBtn">
+                        <i class="bi bi-check-circle"></i> Save All Changes
+                    </button>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning">
+                    <i class="bi bi-shield-lock me-2"></i>
+                    You don't have permission to edit prescriptions.
+                </div>
+            }
         </div>
     </div>
+</div> <!-- End master-container -->
 
-    <!-- Edit Actions -->
-    @if (!shouldMaskData)
-    {
-        <div class="d-flex gap-2 mb-4">
-            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#editPrescriptionModal">
-                <i class="bi bi-pencil-square"></i> Edit Prescription Details
-            </button>
-            <button class="btn btn-success" id="saveChangesBtn">
-                <i class="bi bi-check-circle"></i> Save All Changes
-            </button>
-        </div>
-    }
-    else
-    {
-        <div class="alert alert-warning">
-            <i class="bi bi-shield-lock me-2"></i>
-            You don't have permission to edit prescriptions.
-        </div>
-    }
-</div>
-
-<!-- Keep all existing modals from the original Edit.cshtml -->
 <!-- Edit Prescription Modal -->
-<div class="modal fade" id="editPrescriptionModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content glass p-3">
-            <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title">
+<div class="modal fade diag-page" id="editPrescriptionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content modal-content-master">
+            <div class="modal-header modal-header-master">
+                <h5 class="modal-title modal-title-master">
                     <i class="bi bi-pencil-square"></i> Edit Prescription Details
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <form id="frmEditRx" class="row g-3 mb-3">
-                    <div class="col-lg-6">
+                    <div class="col-12">
                         <label class="form-label" for="diseaseCheckboxContainer">
                             <i class="bi bi-clipboard-pulse"></i> Diagnosed Diseases
                         </label>
-                        <div id="diseaseCheckboxContainer" class="border p-3 glass" style="max-height: 200px; overflow-y: auto; padding-left: 40px !important;">
+                        <div id="diseaseCheckboxContainer" class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
                             <div class="form-text mb-2">
                                 <i class="bi bi-info-circle"></i> Check all applicable diseases (Format: ID - Name)
                             </div>
@@ -302,19 +332,19 @@
                             </button>
                         </div>
                     </div>
-                    <div class="col-lg-6">
-                        <button class="btn btn-sm btn-outline-primary" type="button" id="btnAddMedRx">
-                            <i class="bi bi-plus-lg"></i> Add medicine
-                        </button>
-                        <div class="form-text">
+                    <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 border-top pt-3">
+                        <div class="form-text mt-0">
                             <i class="bi bi-info-circle"></i> Medicines are sorted by expiry date (Format: ID - Name - Batch - Indent)
                         </div>
+                        <button class="btn btn-primary" type="button" id="btnAddMedRx">
+                            <i class="bi bi-plus-lg"></i> Add medicine
+                        </button>
                     </div>
                 </form>
 
                 <!-- Medicines Table (includes current + new medicines) -->
                 <div class="table-responsive">
-                    <table class="table table-striped table-glass glass-table" id="tblRxMeds">
+                    <table class="table table-hover align-middle diag-rx-table" id="tblRxMeds">
                         <thead>
                             <tr>
                                 <th style="width:50px">Sl.</th>
@@ -336,11 +366,11 @@
                     </table>
                 </div>
             </div>
-            <div class="modal-footer border-0 pt-0">
-                <button class="btn btn-primary btn-sm" id="savePrescriptionDetailsBtn">
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="savePrescriptionDetailsBtn">
                     <i class="bi bi-check-circle"></i> Save Prescription Details
                 </button>
-                <button class="btn btn-outline-primary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
             </div>
         </div>
     </div>
@@ -1066,158 +1096,3 @@
          }
     </script>
 }
-
-<style>
-    .glass {
-        --glass-bg: rgba(255, 255, 255, 0.38) !important;
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .glass-table {
-        background: white;
-        border-radius: 0.5rem;
-        overflow: hidden;
-        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-    }
-
-    #diseaseCheckboxContainer {
-        background: rgba(255, 255, 255, 0.9);
-        border-radius: 0.5rem;
-    }
-
-        #diseaseCheckboxContainer .form-check {
-            padding: 0.375rem 0.5rem;
-            margin: 0;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-        }
-
-            #diseaseCheckboxContainer .form-check:last-child {
-                border-bottom: none;
-            }
-
-            #diseaseCheckboxContainer .form-check:hover {
-                background-color: rgba(13, 110, 253, 0.05);
-            }
-
-        #diseaseCheckboxContainer .form-check-input:checked + .form-check-label {
-            color: #0d6efd;
-            font-weight: 500;
-        }
-
-    /* Select2 custom styling for modal */
-    .select2-container--bootstrap-5 .select2-selection {
-        min-height: calc(1.5em + 0.5rem + 2px);
-        padding: 0.25rem 0.5rem;
-        font-size: 0.875rem;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        background-color: rgba(255, 255, 255, 0.05);
-    }
-
-    .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
-        padding-left: 0;
-        line-height: calc(1.5em + 0.5rem);
-        color: inherit;
-    }
-
-    .select2-container--bootstrap-5 .select2-dropdown {
-        font-size: 0.875rem;
-        background-color: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(10px);
-        z-index: 9999 !important;
-    }
-
-    .select2-container--bootstrap-5 .select2-results__option {
-        padding: 0.375rem 0.75rem;
-        white-space: nowrap; /* NEW: Keep medicine ID-Base-Name-Batch-Indent on one line */
-    }
-
-    /* NEW: Widen edit prescription modal so dropdown text fits on one line */
-    @@media (min-width: 992px) {
-        #editPrescriptionModal .modal-dialog {
-            max-width: 1400px;
-        }
-    }
-
-    /* NEW: Allow horizontal scroll inside dropdown if content is very long */
-    #editPrescriptionModal .select2-results__options {
-        overflow-x: auto;
-    }
-
-    .select2-container {
-        width: 100% !important;
-    }
-
-    /* Maintain color coding in Select2 dropdown */
-    .select2-container--bootstrap-5 .select2-results__option.text-danger {
-        background: linear-gradient(90deg, #f8d7da 0%, white 100%) !important;
-        color: #721c24 !important;
-        font-weight: 600;
-    }
-
-    .select2-container--bootstrap-5 .select2-results__option.text-warning {
-        background: linear-gradient(90deg, #fff3cd 0%, white 100%) !important;
-        color: #856404 !important;
-        font-weight: 500;
-    }
-
-    .select2-container--bootstrap-5 .select2-results__option.text-info {
-        background: linear-gradient(90deg, #d1ecf1 0%, white 100%) !important;
-        color: #0c5460 !important;
-    }
-
-    .select2-container--bootstrap-5 .select2-results__option.text-success {
-        background: linear-gradient(90deg, #d4edda 0%, white 100%) !important;
-        color: #155724 !important;
-    }
-
-    .medicine-select {
-        font-size: 0.85rem;
-        max-height: 300px;
-        overflow-y: auto;
-    }
-
-        .medicine-select option.text-danger {
-            background-color: #f8d7da !important;
-            color: #721c24 !important;
-        }
-
-        .medicine-select option.text-warning {
-            background-color: #fff3cd !important;
-            color: #856404 !important;
-        }
-
-        .medicine-select option.text-info {
-            background-color: #d1ecf1 !important;
-            color: #0c5460 !important;
-        }
-
-        .medicine-select option.text-success {
-            background-color: #d4edda !important;
-            color: #155724 !important;
-        }
-
-    .table th {
-        background-color: rgba(13, 110, 253, 0.1);
-        border: none;
-        font-weight: 600;
-        font-size: 0.9rem;
-    }
-
-    .badge {
-        font-size: 0.75rem;
-    }
-
-    #alertContainer {
-        position: fixed !important;
-        top: 20px !important;
-        right: 20px !important;
-        z-index: 9999 !important;
-        max-width: 400px !important;
-    }
-
-    .btn[disabled] {
-        opacity: 0.6;
-        cursor: not-allowed;
-    }
-</style>

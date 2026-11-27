@@ -10,18 +10,28 @@ namespace EMS.WebApp.Services
         private readonly ICompounderIndentRepository _compounderIndentRepo;
         private readonly IEncryptionService _encryptionService;
 
+        private readonly IUserPlantService? _userPlantService;
+        private readonly IMedicineStockService _medicineStockService;
+
         public DoctorDiagnosisRepository(
             ApplicationDbContext db,
             ICompounderIndentRepository compounderIndentRepo,
-            IEncryptionService encryptionService)
+            IEncryptionService encryptionService,
+            IUserPlantService? userPlantService = null,
+            IMedicineStockService? medicineStockService = null)
         {
             _db = db;
             _compounderIndentRepo = compounderIndentRepo;
             _encryptionService = encryptionService;
+            _userPlantService = userPlantService;
+            _medicineStockService = medicineStockService ?? new MedicineStockService(db);
         }
 
         public async Task<string?> GetUserPlantCodeAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantCodeAsync(userName);
+
             try
             {
                 var user = await _db.SysUsers
@@ -393,204 +403,23 @@ namespace EMS.WebApp.Services
         // UPDATED: Plant-wise stock checking
 
         public async Task<int> GetAvailableStockAsync(int indentItemId, int? userPlantId = null)
-        {
-            try
-            {
-                Console.WriteLine($"🔍 Getting available stock for IndentItemId {indentItemId} using FIFO logic (Plant: {userPlantId})");
-
-                var query = from batch in _db.CompounderIndentBatches
-                            join item in _db.CompounderIndentItems on batch.IndentItemId equals item.IndentItemId
-                            join indent in _db.CompounderIndents on item.IndentId equals indent.IndentId
-                            where batch.IndentItemId == indentItemId && batch.AvailableStock > 0
-                            select new
-                            {
-                                batch.AvailableStock,
-                                batch.ExpiryDate,
-                                batch.BatchNo,
-                                indent.plant_id
-                            };
-
-                // Plant-wise filtering
-                if (userPlantId.HasValue)
-                {
-                    query = query.Where(x => x.plant_id == userPlantId.Value);
-                }
-
-                // FIXED: Use FIFO logic - order by expiry date (earliest first)
-                var result = await query
-                    .OrderBy(x => x.ExpiryDate) // FIFO: earliest expiry first
-                    .ThenBy(x => x.BatchNo) // Then by batch number for consistency
-                    .FirstOrDefaultAsync();
-
-                if (result != null)
-                {
-                    Console.WriteLine($"✅ FIFO Stock found for IndentItemId {indentItemId}: {result.AvailableStock} units (Batch: {result.BatchNo}, Expiry: {result.ExpiryDate.ToString("dd/MM/yyyy") ?? "N/A"})");
-                    return result.AvailableStock;
-                }
-
-                Console.WriteLine($"⚠️ No available stock found for IndentItemId {indentItemId} in plant {userPlantId}");
-                return 0;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"❌ Error getting available stock for item {indentItemId}: {ex.Message}");
-                return 0;
-            }
-        }
-
-
-
-        // UPDATED: Plant-wise stock updates
+            => await _medicineStockService.GetAvailableStockAsync(indentItemId, userPlantId);
 
         public async Task<bool> UpdateAvailableStockAsync(int indentItemId, int quantityUsed, int? userPlantId = null)
-        {
-            try
-            {
-                Console.WriteLine($"🔄 Updating available stock for IndentItemId {indentItemId}, using {quantityUsed} units with FIFO logic (Plant: {userPlantId})");
-
-                var query = from cib in _db.CompounderIndentBatches
-                            join item in _db.CompounderIndentItems on cib.IndentItemId equals item.IndentItemId
-                            join indent in _db.CompounderIndents on item.IndentId equals indent.IndentId
-                            where cib.IndentItemId == indentItemId && cib.AvailableStock > 0
-                            select new
-                            {
-                                Batch = cib,
-                                indent.plant_id,
-                                cib.ExpiryDate,
-                                cib.BatchNo
-                            };
-
-                if (userPlantId.HasValue)
-                {
-                    query = query.Where(x => x.plant_id == userPlantId.Value);
-                }
-
-                var batches = await query
-                    .OrderBy(x => x.ExpiryDate)
-                    .ThenBy(x => x.BatchNo)
-                    .ToListAsync();
-
-                if (!batches.Any())
-                {
-                    Console.WriteLine($"❌ Compounder indent item {indentItemId} not found or no available stock for plant {userPlantId}");
-                    return false;
-                }
-
-                int totalAvailable = batches.Sum(b => b.Batch.AvailableStock);
-                if (totalAvailable < quantityUsed)
-                {
-                    Console.WriteLine($"❌ Insufficient total stock across batches. Total Available: {totalAvailable}, Requested: {quantityUsed}");
-                    return false;
-                }
-
-                int remainingToDeduct = quantityUsed;
-                foreach (var item in batches)
-                {
-                    if (remainingToDeduct <= 0) break;
-
-                    var batch = item.Batch;
-                    int deductAmount = Math.Min(batch.AvailableStock, remainingToDeduct);
-                    batch.AvailableStock -= deductAmount;
-                    remainingToDeduct -= deductAmount;
-
-                    _db.CompounderIndentBatches.Update(batch);
-                }
-
-                await _db.SaveChangesAsync();
-
-                Console.WriteLine($"✅ FIFO Stock updated successfully for IndentItemId {indentItemId}: Deducted {quantityUsed} units across batches.");
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"❌ Error updating available stock for item {indentItemId}: {ex.Message}");
-                return false;
-            }
-        }
+            => await _medicineStockService.UpdateAvailableStockAsync(indentItemId, quantityUsed, userPlantId);
 
         /// <summary>
-        /// BATCH TRACKING FIX: Deducts stock from SPECIFIC batch by BatchId
+        /// BATCH TRACKING: Deducts stock from SPECIFIC batch by BatchId
         /// </summary>
         public async Task<bool> UpdateAvailableStockByBatchIdAsync(int batchId, int quantityUsed, int? userPlantId = null)
-        {
-            try
-            {
-                Console.WriteLine($"🔄 [BATCH FIX] Deducting {quantityUsed} units from BatchId {batchId} (Plant: {userPlantId})");
+            => await _medicineStockService.UpdateAvailableStockByBatchIdAsync(batchId, quantityUsed, userPlantId);
 
-                var query = _db.CompounderIndentBatches
-                    .Include(b => b.CompounderIndentItem)
-                        .ThenInclude(i => i.CompounderIndent)
-                    .Where(b => b.BatchId == batchId);
-
-                // Plant-wise filtering
-                if (userPlantId.HasValue)
-                {
-                    query = query.Where(b => b.CompounderIndentItem.CompounderIndent.plant_id == userPlantId.Value);
-                }
-
-                var batch = await query.FirstOrDefaultAsync();
-
-                if (batch == null)
-                {
-                    Console.WriteLine($"❌ [BATCH FIX] Batch {batchId} not found in plant {userPlantId}");
-                    return false;
-                }
-
-                if (batch.AvailableStock < quantityUsed)
-                {
-                    Console.WriteLine($"❌ [BATCH FIX] Insufficient stock in batch {batchId}. Available: {batch.AvailableStock}, Requested: {quantityUsed}");
-                    return false;
-                }
-
-                var oldStock = batch.AvailableStock;
-                batch.AvailableStock -= quantityUsed;
-
-                _db.CompounderIndentBatches.Update(batch);
-                await _db.SaveChangesAsync();
-
-                Console.WriteLine($"✅ [BATCH FIX] Stock deducted from BatchId {batchId}: {oldStock} → {batch.AvailableStock} (-{quantityUsed}, Batch: {batch.BatchNo})");
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"❌ [BATCH FIX] Error deducting stock from batch {batchId}: {ex.Message}");
-                return false;
-            }
-        }
         /// <summary>
-        /// BATCH TRACKING FIX: Restores stock to SPECIFIC batch by BatchId
+        /// BATCH TRACKING: Restores stock to SPECIFIC batch by BatchId
         /// </summary>
         public async Task<bool> RestoreStockByBatchIdAsync(int batchId, int quantityToRestore, int? userPlantId = null)
-        {
-            try
-            {
-                Console.WriteLine($"🔄 [BATCH FIX] Restoring {quantityToRestore} units to BatchId {batchId} (Plant: {userPlantId})");
+            => await _medicineStockService.RestoreStockByBatchIdAsync(batchId, quantityToRestore, userPlantId);
 
-                var batch = await _db.CompounderIndentBatches
-                    .Where(b => b.BatchId == batchId)
-                    .FirstOrDefaultAsync();
-
-                if (batch == null)
-                {
-                    Console.WriteLine($"❌ [BATCH FIX] Batch {batchId} not found for stock restore");
-                    return false;
-                }
-
-                var oldStock = batch.AvailableStock;
-                batch.AvailableStock += quantityToRestore;
-
-                _db.CompounderIndentBatches.Update(batch);
-                // Note: SaveChangesAsync is NOT called here - caller manages the transaction
-
-                Console.WriteLine($"✅ [BATCH FIX] Stock restored to BatchId {batchId}: {oldStock} → {batch.AvailableStock} (+{quantityToRestore}, Batch: {batch.BatchNo})");
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"❌ [BATCH FIX] Error restoring stock to batch {batchId}: {ex.Message}");
-                return false;
-            }
-        }
         // NEW: Method to get plant code for determining approval requirements
         private async Task<string?> GetPlantCodeAsync(int? plantId)
         {
@@ -1293,6 +1122,9 @@ namespace EMS.WebApp.Services
 
         public async Task<int?> GetUserPlantIdAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantIdAsync(userName);
+
             try
             {
                 var user = await _db.SysUsers

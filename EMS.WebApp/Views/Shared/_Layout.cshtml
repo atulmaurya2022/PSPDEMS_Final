@@ -9,17 +9,26 @@
 @using EMS.WebApp.Services
 @inject IMenuService MenuService
 @{
-    var userName = User.Identity.Name ?? User.FindFirst("name")?.Value ?? "";
+    var userName = User.Identity?.Name ?? User.FindFirst("name")?.Value ?? "";
+    var fullName = User.FindFirst("FullName")?.Value ?? userName;
+    var userInitial = !string.IsNullOrEmpty(fullName) ? fullName.Substring(0, 1).ToUpper() : "U";
     var groupedMenus = await MenuService.GetGroupedMenuItemsForUserAsync(userName);
     var UserRole = User.FindFirst("RoleName")?.Value ?? "";
     var UserPlant = User.FindFirst("PlantName")?.Value ?? "";
     var UserPlantCode = User.FindFirst("PlantCode")?.Value ?? "";
     var isTribeniPlant = UserPlant.Equals("Tribeni", StringComparison.OrdinalIgnoreCase)
                          || UserPlantCode.Equals("TRB", StringComparison.OrdinalIgnoreCase);
+    var displayRole = UserRole;
+    if (isTribeniPlant && displayRole.Contains("Compounder", StringComparison.OrdinalIgnoreCase))
+    {
+        displayRole = System.Text.RegularExpressions.Regex.Replace(displayRole, "compounder", "Pharmacist", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+    }
 }
 
 @{
     var allowedScreens = ViewBag.AllowedScreens as List<MenuItemViewModel>;
+    // Filled by the top menu below; the small-screen side menu is rendered from it
+    var sideMenu = new List<(string Group, string Name, string Url, string Icon, bool Active)>();
 }
 @functions {
     public string InsertSpaceBeforeCapsAfterSecondIndex(string input)
@@ -52,6 +61,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
     <link href="~/css/site.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/jquery-ui.min.css">
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
 
 
 
@@ -67,14 +77,20 @@
     <!-- ===== Header ===== -->
 
     <header class="app-header d-flex align-items-center justify-content-between">
-        <div class="d-flex align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3 app-header-start">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <button type="button" class="app-menu-button d-xl-none" data-bs-toggle="offcanvas" data-bs-target="#appMenu" aria-controls="appMenu" aria-label="Open menu">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
+            }
             <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Dashboard" asp-action="">
                 <img src="~/images/logo_itc.png" alt="Logo" style="height:32px" />
             </a>
             <span class="mainTexinNav">Employee Medical System (EMS)  </span>
 
 
-            <ul class="nav top-nav d-none d-md-flex aligntnavcenter">
+            <ul class="nav top-nav d-none d-xl-flex aligntnavcenter">
                 <li class="nav-item"><a class="nav-link" asp-controller="Dashboard" asp-action="" role="button"><i class="bi bi-display"></i>Dashboard</a> </li>
 
                 <!-- Masters Menu -->
@@ -149,6 +165,7 @@
                                 screenName = screenName.Trim();
 
                                 bool isActive = ViewContext.RouteData.Values["Controller"]?.ToString() == item.ControllerName;
+                                sideMenu.Add(("Masters", screenName, Url.Action(item.ActionName, item.ControllerName), iconClass, isActive));
 
                                 <a href="@Url.Action(item.ActionName, item.ControllerName)"
                                    class="menu-tile @(isActive ? "active" : "")"
@@ -208,6 +225,7 @@
                                 screenName = screenName.Trim();
 
                                 bool isActive = ViewContext.RouteData.Values["Controller"]?.ToString() == item.ControllerName;
+                                sideMenu.Add(("Transactions", screenName, Url.Action(item.ActionName, item.ControllerName), iconClass, isActive));
 
                                 <a href="@Url.Action(item.ActionName, item.ControllerName)"
                                    class="menu-tile @(isActive ? "active" : "")"
@@ -266,6 +284,7 @@
                                 screenName = screenName.Trim();
 
                                 bool isActive = ViewContext.RouteData.Values["Controller"]?.ToString() == item.ControllerName;
+                                sideMenu.Add(("Reports", screenName, Url.Action(item.ActionName, item.ControllerName), iconClass, isActive));
 
                                 <a href="@Url.Action(item.ActionName, item.ControllerName)"
                                    class="menu-tile @(isActive ? "active" : "")"
@@ -310,6 +329,7 @@
                                 screenName = screenName.Trim();
 
                                 bool isActive = ViewContext.RouteData.Values["Controller"]?.ToString() == item.ControllerName;
+                                sideMenu.Add(("Audit Log", screenName, Url.Action(item.ActionName, item.ControllerName), iconClass, isActive));
 
                                 <a href="@Url.Action(item.ActionName, item.ControllerName)"
                                    class="menu-tile @(isActive ? "active" : "")"
@@ -399,13 +419,13 @@
 
                 <div class="user-details">
                     <div class="user-details-top">
-                        <span class="user-name" id="userName">@userName</span>
-                        <span class="user-emp-id" id="userEmpId"></span>
+                        <span class="user-name" id="userName">@fullName</span>
+                        <span class="user-emp-id" id="userEmpId">@userName</span>
                     </div>
                     <div class="user-details-bottom">
-                        <span class="user-designation" id="userDesignation"></span>
+                        <span class="user-designation" id="userDesignation">@displayRole</span>
                         <span class="user-divider">•</span>
-                        <span class="user-plant" id="userPlant"> </span>
+                        <span class="user-plant" id="userPlant">@UserPlant</span>
                     </div>
                 </div>
 
@@ -413,7 +433,7 @@
                 <div class="dropdown">
                     <button class="user-dropdown-toggle" data-bs-toggle="dropdown">
                         <div class="user-avatar" id="userAvatar">
-                            <span id="userInitial"></span>
+                            <span id="userInitial">@userInitial</span>
                         </div>
                     </button>
 
@@ -459,42 +479,48 @@
 
 
 
-    <!-- ===== Sidebar (mobile only) ===== -->
-    <div class="offcanvas offcanvas-start" tabindex="-1" id="sidebarMenu">
-        <div class="offcanvas-header">
-            <h5 class="offcanvas-title">Navigation</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
-        </div>
-        <div class="offcanvas-body p-0 sidebar">
-            <nav class="px-2">
-                <ul class="nav flex-column small">
-                    <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
-                    <li class="nav-item">
-                        <a class="nav-link d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#mMenu">
-                            <span><i class="bi bi-card-list me-2"></i>Masters</span><i class="bi bi-chevron-down small"></i>
-                        </a>
-                        <div class="collapse" id="mMenu">
-                            <ul class="nav flex-column ms-3 my-1">
-                                <li class="nav-item"><a class="nav-link" asp-controller="UserMaster" asp-action="Index">User Master</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-controller="DoctorMaster" asp-action="Index">Doctor Master</a></li>
-                            </ul>
-                        </div>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link d-flex justify-content-between align-items-center" data-bs-toggle="collapse" href="#rMenu">
-                            <span><i class="bi bi-bar-chart me-2"></i>Reports</span><i class="bi bi-chevron-down small"></i>
-                        </a>
-                        <div class="collapse" id="rMenu">
-                            <ul class="nav flex-column ms-3 my-1">
-                                <li class="nav-item"><a class="nav-link" asp-controller="LoginReports" asp-action="Index">Login Reports</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-controller="MedicineIssueReports" asp-action="Index">Medicine Issue Reports</a></li>
-                            </ul>
-                        </div>
-                    </li>
-                </ul>
+    <!-- ===== Side menu (below 1200px) ===== -->
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        var currentController = ViewContext.RouteData.Values["Controller"]?.ToString();
+        var groupIcons = new Dictionary<string, string>
+        {
+            ["Masters"] = "bi-gear",
+            ["Transactions"] = "bi-arrow-left-right",
+            ["Reports"] = "bi-bar-chart",
+            ["Audit Log"] = "bi-clock-history"
+        };
+
+        <div class="offcanvas offcanvas-start app-menu d-xl-none" tabindex="-1" id="appMenu" aria-labelledby="appMenuTitle">
+            <div class="offcanvas-header">
+                <h2 class="offcanvas-title" id="appMenuTitle">Menu</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close menu"></button>
+            </div>
+            <nav class="offcanvas-body" aria-label="Main">
+                <a class="app-menu-link @(currentController == "Dashboard" ? "active" : "")" asp-controller="Dashboard" asp-action="">
+                    <i class="bi bi-display" aria-hidden="true"></i> Dashboard
+                </a>
+                @foreach (var group in sideMenu.GroupBy(m => m.Group))
+                {
+                    var open = group.Any(m => m.Active);
+                    var groupId = "appMenu" + group.Key.Replace(" ", "");
+
+                    <button type="button" class="app-menu-group @(open ? "" : "collapsed")" data-bs-toggle="collapse" data-bs-target="#@groupId" aria-expanded="@(open ? "true" : "false")" aria-controls="@groupId">
+                        <i class="bi @groupIcons[group.Key]" aria-hidden="true"></i> @group.Key
+                        <i class="bi bi-chevron-down app-menu-chevron" aria-hidden="true"></i>
+                    </button>
+                    <div class="collapse @(open ? "show" : "")" id="@groupId">
+                        @foreach (var entry in group)
+                        {
+                            <a class="app-menu-link app-menu-child @(entry.Active ? "active" : "")" href="@entry.Url" aria-current="@(entry.Active ? "page" : null)">
+                                <i class="bi @entry.Icon" aria-hidden="true"></i> @entry.Name
+                            </a>
+                        }
+                    </div>
+                }
             </nav>
         </div>
-    </div>
+    }
 
     <!-- ===== Main Content ===== -->
     <main class="container-fluid">
@@ -554,20 +580,3 @@
     @RenderSection("Scripts", required: false)
 </body>
 </html>
-
-<script>
-    document.addEventListener('contextmenu', function (e) {
-        e.preventDefault();
-    });
-</script>
-
-<script>
-    if (localStorage.getItem("tabOpen")) {
-        window.location.href = "@Url.Action("LogoutView", "Account")";
-    } else {
-        localStorage.setItem("tabOpen", "true");
-        window.addEventListener("beforeunload", function () {
-            localStorage.removeItem("tabOpen");
-        });
-    }
-</script>

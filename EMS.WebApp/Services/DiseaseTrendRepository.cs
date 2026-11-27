@@ -9,15 +9,21 @@ namespace EMS.WebApp.Services
     {
         private readonly ApplicationDbContext _db;
 
-        public DiseaseTrendRepository(ApplicationDbContext db)
+        private readonly IUserPlantService? _userPlantService;
+
+        public DiseaseTrendRepository(ApplicationDbContext db, IUserPlantService? userPlantService = null)
         {
             _db = db;
+            _userPlantService = userPlantService;
         }
 
         #region Common Methods
 
         public async Task<int?> GetUserPlantIdAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantIdAsync(userName);
+
             try
             {
                 var user = await _db.SysUsers

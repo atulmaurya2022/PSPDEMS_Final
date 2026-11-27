@@ -5,7 +5,7 @@
 <!-- Include Master Common Styles -->
 <link href="~/css/master-common.css" rel="stylesheet" />
 
-<div class="master-container">
+<div class="master-container masters-page">
     <!-- Alert Container -->
     <div id="alertContainer"></div>
 
@@ -28,12 +28,12 @@
             </div>
             <div class="d-flex align-items-center gap-3">
                 <div class="position-relative">
-                    <input type="text" class="form-control" placeholder="Search plants..." id="searchBox" style="min-width: 250px; padding-left: 40px !important;" />
+                    <input type="text" class="form-control" placeholder="Search plants..." id="searchBox" aria-label="Search plants" style="min-width: 250px; padding-left: 40px !important;" />
                     <i class="bi bi-search position-absolute" style="left: 12px; top: 50%; transform: translateY(-50%); color: #6b7280;"></i>
                 </div>
                 <button id="btnCreate" class="btn btn-add-master">
                     <i class="bi bi-plus-lg"></i>
-                    Add Plant Master
+                    Add Plant
                 </button>
             </div>
         </div>
@@ -267,7 +267,7 @@
                 pageLength: 25,
                 responsive: true,
                 language: {
-                    emptyTable: '<div class="empty-state-master"><i class="bi bi-building"></i><h6>No Plants Found</h6><p>No plant records are available. Click "Add Plant Master" to create your first plant.</p></div>',
+                    emptyTable: '<div class="empty-state-master"><i class="bi bi-building"></i><h6>No Plants Found</h6><p>No plant records are available. Click "Add Plant" to create your first plant.</p></div>',
                     processing: '<div class="loading-spinner-master"></div> Processing...',
                     loadingRecords: '<div class="loading-spinner-master"></div> Loading...',
                     zeroRecords: '<div class="empty-state-master"><i class="bi bi-search"></i><h6>No Results Found</h6><p>No plants match your search criteria.</p></div>'
@@ -279,7 +279,7 @@
             });
 
             // Enhanced search functionality
-            $('#searchBox').on('keyup', function() {
+            $('#searchBox').on('input', function() {
                 tbl.search(this.value).draw();
             });
 
@@ -472,6 +472,7 @@
                 })
                 .always(function() {
                     isCheckingCode = false;
+                    updateSubmitButton();   // re-evaluate now the check has finished
                 });
             }
 
@@ -517,14 +518,17 @@
             updateCharCount(plantCodeInput, plantCodeCharCount, 20);
             updateCharCount(plantNameInput, plantNameCharCount, 120);
             updateCharCount(plantDescTextarea, descCharCount, 250);
-            validatePlantCode();
-            validatePlantName();
-            validateDescription();
+            // A new record opens clean; errors appear as the user types or presses Save
+            if (!(form.attr('action') || '').includes('Create')) {
+                validatePlantCode();
+                validatePlantName();
+                validateDescription();
+            }
             updateSubmitButton();
 
             // Prevent form submission if validation fails
             form.on('submit', function(e) {
-                if (!validatePlantCode() || !validatePlantName() || !validateDescription() || isCheckingCode) {
+                if ([validatePlantCode(), validatePlantName(), validateDescription()].some(valid => !valid) || isCheckingCode) {
                     e.preventDefault();
                     return false;
                 }
@@ -585,7 +589,7 @@
 
             // Open Create Modal
             $('#btnCreate').click(function() {
-                showModalLoading('Add Plant Master', '<i class="bi bi-plus-lg"></i>');
+                showModalLoading('Add Plant', '<i class="bi bi-plus-lg"></i>');
 
                 $.get('@Url.Action("Create")')
                     .done(function(html) {
@@ -603,7 +607,7 @@
             // Open Edit Modal
             $('#tblorgplants').on('click', '.edit', function () {
                 const id = $(this).data('id');
-                showModalLoading('Edit Plant Master', '<i class="bi bi-pencil"></i>');
+                showModalLoading('Edit Plant', '<i class="bi bi-pencil"></i>');
 
                 $.get(`@Url.Action("Edit")/${id}`)
                     .done(function(html) {
@@ -622,7 +626,7 @@
             $('#tblorgplants').on('click', '.view', function (e) {
                 e.stopPropagation();
                 const id = $(this).data('id');
-                showModalLoading('View Plant Master', '<i class="bi bi-eye"></i>');
+                showModalLoading('View Plant', '<i class="bi bi-eye"></i>');
 
                 $.get(`@Url.Action("Details")/${id}`)
                     .done(function(html) {

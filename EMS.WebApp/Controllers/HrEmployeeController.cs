@@ -1,4 +1,5 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Filters;
+using EMS.WebApp.Data;
 using EMS.WebApp.Extensions;
 using EMS.WebApp.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -42,12 +43,69 @@ namespace EMS.WebApp.Controllers
             }
         }
 
-        public async Task<IActionResult> LoadData()
+        [HttpGet]
+        [HttpPost]
+        public async Task<IActionResult> LoadData(int? draw = null, int? start = null, int? length = null)
         {
             try
             {
                 var userPlantId = await GetCurrentUserPlantIdAsync();
                 var currentUser = User.Identity?.Name + " - " + User.GetFullName();
+
+                // If DataTables requested server-side pagination:
+                if (draw.HasValue && start.HasValue && length.HasValue)
+                {
+                    string? searchValue = Request.HasFormContentType && Request.Form.ContainsKey("search[value]")
+                        ? Request.Form["search[value]"].ToString()
+                        : (Request.Query.ContainsKey("search[value]") ? Request.Query["search[value]"].ToString() : null);
+
+                    string? sortColIdx = Request.HasFormContentType && Request.Form.ContainsKey("order[0][column]")
+                        ? Request.Form["order[0][column]"].ToString()
+                        : (Request.Query.ContainsKey("order[0][column]") ? Request.Query["order[0][column]"].ToString() : null);
+
+                    string? sortDir = Request.HasFormContentType && Request.Form.ContainsKey("order[0][dir]")
+                        ? Request.Form["order[0][dir]"].ToString()
+                        : (Request.Query.ContainsKey("order[0][dir]") ? Request.Query["order[0][dir]"].ToString() : "asc");
+
+                    string? sortColumn = sortColIdx switch
+                    {
+                        "1" => "emp_id",
+                        "2" => "emp_name",
+                        "5" => "emp_grade",
+                        "6" => "dept_name",
+                        _ => "emp_name"
+                    };
+
+                    var (items, totalCount, filteredCount) = await _repo.GetPagedWithBaseAsync(
+                        userPlantId, start.Value, length.Value, searchValue, sortColumn, sortDir);
+
+                    var pagedResult = items.Select(x => new
+                    {
+                        x.emp_uid,
+                        x.emp_id,
+                        x.emp_name,
+                        emp_DOB = x.emp_DOB?.ToString("dd/MM/yyyy"),
+                        x.emp_Gender,
+                        x.emp_Grade,
+                        dept_name = x.org_department != null ? x.org_department.dept_name : "",
+                        plant_name = x.org_plant != null ? x.org_plant.plant_name : "",
+                        emp_category_name = x.org_employee_category != null ? x.org_employee_category.emp_category_name : "",
+                        x.emp_blood_Group,
+                        marital_status = x.marital_status.HasValue ? (x.marital_status.Value ? "Married" : "Single") : "Not Specified",
+                        x.CreatedBy,
+                        CreatedOn = x.CreatedOn?.ToString("dd/MM/yyyy HH:mm"),
+                        x.ModifiedBy,
+                        ModifiedOn = x.ModifiedOn?.ToString("dd/MM/yyyy HH:mm")
+                    }).ToList();
+
+                    return Json(new
+                    {
+                        draw = draw.Value,
+                        recordsTotal = totalCount,
+                        recordsFiltered = filteredCount,
+                        data = pagedResult
+                    });
+                }
 
                 await _auditService.LogAsync("hr_employee", "LOAD_DATA", "multiple", null, null,
                     $"Load data attempted - User: {currentUser}, Plant: {userPlantId}");
@@ -202,33 +260,6 @@ namespace EMS.WebApp.Controllers
                     ViewBag.OrgEmployeeCategoryList = new SelectList(await _repo.GetEmployeeCategoryListAsync(userPlantId), "emp_category_id", "emp_category_name", model.emp_category_id);
                     return PartialView("_CreateEdit", model);
                 }
-
-                // Rate limiting logic
-                var userId = User.FindFirst("user_id")?.Value ?? "anonymous";
-                var cacheKey = $"rate_limit_create_hremployee_{userId}";
-
-                var timestamps = _cache.GetOrCreate(cacheKey, entry =>
-                {
-                    entry.SlidingExpiration = TimeSpan.FromMinutes(5);
-                    return new List<DateTime>();
-                });
-
-                timestamps.RemoveAll(t => t < DateTime.UtcNow.AddMinutes(-5));
-
-                if (timestamps.Count >= 5)
-                {
-                    await _auditService.LogAsync("hr_employee", "CREATE_RATE_LIMITED", recordId, null, model,
-                        $"Rate limit exceeded: {timestamps.Count} attempts in 5 minutes");
-
-                    ViewBag.Error = "⚠ You can only create 5 employees every 5 minutes. Please wait and try again.";
-                    ViewBag.OrgDepartmentList = new SelectList(await _repo.GetDepartmentListAsync(userPlantId), "dept_id", "dept_name", model.dept_id);
-                    ViewBag.OrgPlantList = new SelectList(await _repo.GetPlantListAsync(userPlantId), "plant_id", "plant_name", model.plant_id);
-                    ViewBag.OrgEmployeeCategoryList = new SelectList(await _repo.GetEmployeeCategoryListAsync(userPlantId), "emp_category_id", "emp_category_name", model.emp_category_id);
-                    return PartialView("_CreateEdit", model);
-                }
-
-                timestamps.Add(DateTime.UtcNow);
-                _cache.Set(cacheKey, timestamps, TimeSpan.FromMinutes(5));
 
                 // Set audit fields for creation
                 var currentUser = GetCurrentUserName();
@@ -412,33 +443,6 @@ namespace EMS.WebApp.Controllers
                     ViewBag.OrgEmployeeCategoryList = new SelectList(await _repo.GetEmployeeCategoryListAsync(userPlantId), "emp_category_id", "emp_category_name", model.emp_category_id);
                     return PartialView("_CreateEdit", model);
                 }
-
-                // Rate limiting logic
-                var userId = User.FindFirst("user_id")?.Value ?? "anonymous";
-                var cacheKey = $"rate_limit_edit_hremployee_{userId}";
-
-                var timestamps = _cache.GetOrCreate(cacheKey, entry =>
-                {
-                    entry.SlidingExpiration = TimeSpan.FromMinutes(5);
-                    return new List<DateTime>();
-                });
-
-                timestamps.RemoveAll(t => t < DateTime.UtcNow.AddMinutes(-5));
-
-                if (timestamps.Count >= 10)
-                {
-                    await _auditService.LogAsync("hr_employee", "UPDATE_RATE_LIMITED", recordId, oldEmployee, model,
-                        $"Rate limit exceeded: {timestamps.Count} attempts in 5 minutes");
-
-                    ViewBag.Error = "⚠ You can only edit 10 employees every 5 minutes. Please wait and try again.";
-                    ViewBag.OrgDepartmentList = new SelectList(await _repo.GetDepartmentListAsync(userPlantId), "dept_id", "dept_name", model.dept_id);
-                    ViewBag.OrgPlantList = new SelectList(await _repo.GetPlantListAsync(userPlantId), "plant_id", "plant_name", model.plant_id);
-                    ViewBag.OrgEmployeeCategoryList = new SelectList(await _repo.GetEmployeeCategoryListAsync(userPlantId), "emp_category_id", "emp_category_name", model.emp_category_id);
-                    return PartialView("_CreateEdit", model);
-                }
-
-                timestamps.Add(DateTime.UtcNow);
-                _cache.Set(cacheKey, timestamps, TimeSpan.FromMinutes(5));
 
                 // Update with audit fields preservation
                 await _repo.UpdateAsync(model, GetCurrentUserName(), GetISTDateTime());

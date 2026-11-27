@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 
 namespace EMS.WebApp.Services
 {
@@ -7,6 +7,13 @@ namespace EMS.WebApp.Services
         // Updated methods with plant filtering
         Task<HrEmployee?> GetByIdWithBaseAsync(int id, int? userPlantId = null);
         Task<IEnumerable<HrEmployee>> ListWithBaseAsync(int? userPlantId = null);
+        Task<(IEnumerable<HrEmployee> Items, int TotalCount, int FilteredCount)> GetPagedWithBaseAsync(
+            int? userPlantId = null,
+            int skip = 0,
+            int take = 10,
+            string? searchTerm = null,
+            string? sortColumn = null,
+            string? sortDirection = "asc");
         Task<IEnumerable<OrgDepartment>> GetDepartmentListAsync(int? userPlantId = null);
         Task<IEnumerable<OrgPlant>> GetPlantListAsync(int? userPlantId = null);
         Task<IEnumerable<OrgEmployeeCategory>> GetEmployeeCategoryListAsync(int? userPlantId = null);

@@ -11,12 +11,30 @@ namespace EMS.WebApp.Services
         private const int NONCE_SIZE = 12; // 96 bits recommended for GCM
         private const int TAG_SIZE = 16;   // 128 bits authentication tag
 
-        private readonly ILogger<EncryptionService> _logger;
+        private readonly ILogger<EncryptionService>? _logger;
+
+        public EncryptionService(string keyString)
+        {
+            _logger = null;
+            if (keyString.Length < 32)
+            {
+                keyString = keyString.PadRight(32, '0');
+            }
+            else if (keyString.Length > 32)
+            {
+                keyString = keyString.Substring(0, 32);
+            }
+
+            _encryptionKey = Encoding.UTF8.GetBytes(keyString);
+        }
 
         public EncryptionService(IConfiguration configuration, ILogger<EncryptionService> logger)
         {
             _logger = logger;
-            string keyString = configuration["EncryptionSettings:Key"] ?? "YourDefaultEncryptionKey2024!@#";
+            // Item 1.3: Check environment variable first before falling back to appsettings
+            string keyString = Environment.GetEnvironmentVariable("ENCRYPTION_KEY")
+                ?? configuration["EncryptionSettings:Key"]
+                ?? "YourDefaultEncryptionKey2024!@#";
 
             if (keyString.Length < 32)
             {

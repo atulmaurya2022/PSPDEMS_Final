@@ -9,13 +9,23 @@ namespace EMS.WebApp.Services
     {
         private readonly ApplicationDbContext _db;
 
-        public CompounderIndentRepository(ApplicationDbContext db) => _db = db;
+        private readonly IUserPlantService? _userPlantService;
+
+        public CompounderIndentRepository(ApplicationDbContext db, IUserPlantService? userPlantService = null)
+        {
+            _db = db;
+            _userPlantService = userPlantService;
+        }
 
         // NEW: Get plant code by user name
         public async Task<string?> GetUserPlantCodeAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantCodeAsync(userName);
+
             var user = await _db.SysUsers
-                .Include(u => u.OrgPlant) // Include OrgPlant navigation property
+                .AsNoTracking()
+                .Include(u => u.OrgPlant)
                 .FirstOrDefaultAsync(u => (u.adid == userName || u.email == userName || u.full_name == userName) && u.is_active);
 
             return user?.OrgPlant?.plant_code;
@@ -402,7 +412,10 @@ namespace EMS.WebApp.Services
                 }
             }
 
-            // Remove old batches
+            var transaction = _db.Database.IsRelational() ? await _db.Database.BeginTransactionAsync() : null;
+            try
+            {
+                // Remove old batches
             var old = await _db.CompounderIndentBatches.Where(x => x.IndentItemId == indentItemId).ToListAsync();
             _db.CompounderIndentBatches.RemoveRange(old);
             await _db.SaveChangesAsync();
@@ -421,7 +434,16 @@ namespace EMS.WebApp.Services
                 item.ReceivedQuantity = batches.Sum(x => x.ReceivedQuantity);
                 await _db.SaveChangesAsync();
             }
+            if (transaction != null) await transaction.CommitAsync();
         }
+        catch
+        {
+            if (transaction != null) await transaction.RollbackAsync();
+            throw;
+        }
+    }
+
+
 
         public async Task DeleteBatchAsync(int indentId, int batchId, int? userPlantId = null)
         {
@@ -676,7 +698,11 @@ namespace EMS.WebApp.Services
         // Helper methods for plant-based operations
         public async Task<int?> GetUserPlantIdAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantIdAsync(userName);
+
             var user = await _db.SysUsers
+                .AsNoTracking()
                 .FirstOrDefaultAsync(u => (u.adid == userName || u.email == userName || u.full_name == userName) && u.is_active);
 
             return user?.plant_id;

@@ -1,13 +1,25 @@
 ﻿@{
     ViewData["Title"] = "Confirm AD Login";
+    Layout = "_SystemLayout";
     var adid = ViewBag.adid;
 }
 
-<h2>Active AD Session Detected</h2>
-<p>Your account is already logged in elsewhere. Do you want to continue and terminate the existing session?</p>
+<div class="sys-card">
+    <div class="sys-head">
+        <img class="sys-logo" src="~/images/itclogo.png" alt="ITC Limited" />
+        <span class="sys-head-name">Employee Medical System</span>
+    </div>
+    <div class="sys-body">
+        <span class="sys-icon sys-icon--warning"><i class="bi bi-person-exclamation" aria-hidden="true"></i></span>
+        <h1>Active AD Session Detected</h1>
+        <p>Your account is already logged in elsewhere. Do you want to continue and terminate the existing session?</p>
 
-<form asp-action="ConfirmSessionOverrideAD" method="post">
-    <input type="hidden" name="adid" value="@adid" />
-    <button type="submit" class="btn btn-primary">Yes, Continue</button>
-    <a href='@Url.Action("Login", "Account")' class="btn btn-secondary">Cancel</a>
-</form>
+        <form asp-action="ConfirmSessionOverrideAD" method="post">
+            <input type="hidden" name="adid" value="@adid" />
+            <div class="sys-actions">
+                <button type="submit" class="btn btn-primary">Yes, Continue</button>
+                <a href='@Url.Action("Login", "Account")' class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace EMS.WebApp.Controllers
 {
     //[Authorize(Policy = "AccessStoreCompounderSummaryReport")]
+    [Authorize]
     public class StoreCompounderSummaryReportController : Controller
     {
         private readonly IStoreIndentRepository _repo;

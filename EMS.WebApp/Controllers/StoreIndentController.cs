@@ -1,4 +1,5 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Filters;
+using EMS.WebApp.Data;
 using EMS.WebApp.Extensions;
 using EMS.WebApp.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -425,29 +426,6 @@ namespace EMS.WebApp.Controllers
                     return PartialView("_CreateEdit", model);
                 }
 
-                // Rate limiting logic
-                var userId = User.FindFirst("user_id")?.Value ?? "anonymous";
-                var cacheKey = $"rate_limit_create_storeindent_{userId}";
-
-                var timestamps = _cache.GetOrCreate(cacheKey, entry =>
-                {
-                    entry.SlidingExpiration = TimeSpan.FromMinutes(5);
-                    return new List<DateTime>();
-                });
-
-                timestamps.RemoveAll(t => t < DateTime.UtcNow.AddMinutes(-5));
-
-                if (timestamps.Count >= 5)
-                {
-                    await _auditService.LogAsync("store_indent", "CREATE_RATELIMIT", recordId, null, model,
-                        $"Create rate limited - {timestamps.Count} attempts in 5 minutes");
-
-                    return Json(new { success = false, message = "⚠ You can only create 5 Store Indents every 5 minutes. Please wait and try again." });
-                }
-
-                timestamps.Add(DateTime.UtcNow);
-                _cache.Set(cacheKey, timestamps, TimeSpan.FromMinutes(5));
-
                 model.CreatedBy = User.Identity?.Name + " - " + User.GetFullName();
                 model.CreatedDate = DateTime.Now;
 
@@ -666,29 +644,6 @@ namespace EMS.WebApp.Controllers
                     ViewBag.Error = "Please check the form for validation errors.";
                     return PartialView("_CreateEdit", model);
                 }
-
-                // Rate limiting logic for edits
-                var userId = User.FindFirst("user_id")?.Value ?? "anonymous";
-                var cacheKey = $"rate_limit_edit_storeindent_{userId}";
-
-                var timestamps = _cache.GetOrCreate(cacheKey, entry =>
-                {
-                    entry.SlidingExpiration = TimeSpan.FromMinutes(5);
-                    return new List<DateTime>();
-                });
-
-                timestamps.RemoveAll(t => t < DateTime.UtcNow.AddMinutes(-5));
-
-                if (timestamps.Count >= 10)
-                {
-                    await _auditService.LogAsync("store_indent", "EDIT_RATELIMIT", recordId, oldIndent, model,
-                        $"Edit rate limited - {timestamps.Count} attempts in 5 minutes");
-
-                    return Json(new { success = false, message = "⚠ You can only edit 10 Store Indents every 5 minutes. Please wait and try again." });
-                }
-
-                timestamps.Add(DateTime.UtcNow);
-                _cache.Set(cacheKey, timestamps, TimeSpan.FromMinutes(5));
 
                 // Get existing entity to preserve creation info
                 var existingIndent = await _repo.GetByIdAsync(model.IndentId, userPlantId);

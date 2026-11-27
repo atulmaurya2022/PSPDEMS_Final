@@ -1,105 +1,106 @@
-﻿@{
+@{
     ViewData["Title"] = "Store Dashboard";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 <style>
-    /* Enhanced Dashboard Styles for Store - Matching Professional Template */
+    /* Clean Clinical Dashboard Styles for Store */
     .dashboard-header {
-        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-        border-radius: 16px;
-        padding: 24px;
-        margin-bottom: 24px;
+        background: #ffffff;
+        border-radius: var(--radius-md);
+        padding: 20px 24px;
+        margin-bottom: 20px;
         border: 1px solid #e2e8f0;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        box-shadow: var(--shadow-xs);
     }
 
     .dashboard-title {
-        color: var(--primary-blue);
-        font-size: 28px;
-        font-weight: 700;
+        color: #0f172a;
+        font-size: 20px;
+        font-weight: 600;
         margin: 0;
         display: flex;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
     }
 
     .dashboard-subtitle {
         color: var(--text-secondary);
-        font-size: 16px;
-        margin: 8px 0 0 44px;
+        font-size: 13px;
+        margin: 4px 0 0 30px;
         font-weight: 400;
     }
 
     .breadcrumb-custom {
         background: transparent;
         padding: 0;
-        margin: 0 0 8px 44px;
-        font-size: 14px;
+        margin: 0 0 4px 30px;
+        font-size: 12.5px;
     }
 
         .breadcrumb-custom .breadcrumb-item a {
-            color: var(--primary-blue);
+            color: var(--text-secondary);
             text-decoration: none;
         }
 
-    /* Enhanced KPI Cards for 8 Store Categories */
+    /* Clean KPI Cards */
     .kpi-card {
-        border-radius: 16px;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-xs);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
         height: 100%;
         overflow: hidden;
         position: relative;
-        border: none;
         cursor: pointer;
         display: flex;
         flex-direction: column;
+        border-top: 3px solid #cbd5e1;
     }
 
         .kpi-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            border-color: #cbd5e1;
+            box-shadow: var(--shadow-sm);
         }
 
-        /* Card Background Colors for 8 Store Categories */
+        /* Subtle clinical top accent indicator per category */
         .kpi-card[data-category="store-pending"] {
-            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            border-top-color: #0284c7;
         }
 
         .kpi-card[data-category="store-approved"] {
-            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            border-top-color: #16a34a;
         }
 
         .kpi-card[data-category="store-drafts"] {
-            background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+            border-top-color: #64748b;
         }
 
         .kpi-card[data-category="store-near-expiry"] {
-            background: linear-gradient(135deg, #fef7cd 0%, #fde047 100%);
+            border-top-color: #d97706;
         }
 
         .kpi-card[data-category="store-expired"] {
-            background: linear-gradient(135deg, #fed7d7 0%, #f87171 100%);
+            border-top-color: #dc2626;
         }
 
         .kpi-card[data-category="store-disposal"] {
-            background: linear-gradient(135deg, #fce7f3 0%, #f9a8d4 100%);
+            border-top-color: #7c3aed;
         }
 
         .kpi-card[data-category="store-low-stock"] {
-            background: linear-gradient(135deg, #ffedd5 0%, #fed7aa 100%);
+            border-top-color: #ea580c;
         }
 
         .kpi-card[data-category="store-out-stock"] {
-            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            border-top-color: #e11d48;
         }
 
     .kpi-card-body {
-        padding: 20px;
+        padding: 16px 20px;
         display: flex;
         flex-direction: column;
         height: 100%;
-        text-align: center;
         justify-content: space-between;
     }
 
@@ -107,186 +108,60 @@
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
-        margin-bottom: 16px;
+        margin-bottom: 10px;
     }
 
     .kpi-title {
         font-size: 13px;
-        font-weight: 600;
-        line-height: 1.3;
+        font-weight: 500;
+        color: #475569;
+        line-height: 1.35;
         margin: 0;
         text-align: left;
         flex: 1;
         padding-right: 8px;
     }
 
-    /* Card-specific title colors */
-    .kpi-card[data-category="store-pending"] .kpi-title {
-        color: #0c4a6e;
-    }
-
-    .kpi-card[data-category="store-approved"] .kpi-title {
-        color: #14532d;
-    }
-
-    .kpi-card[data-category="store-drafts"] .kpi-title {
-        color: #581c87;
-    }
-
-    .kpi-card[data-category="store-near-expiry"] .kpi-title {
-        color: #a16207;
-    }
-
-    .kpi-card[data-category="store-expired"] .kpi-title {
-        color: #b91c1c;
-    }
-
-    .kpi-card[data-category="store-disposal"] .kpi-title {
-        color: #be185d;
-    }
-
-    .kpi-card[data-category="store-low-stock"] .kpi-title {
-        color: #c2410c;
-    }
-
-    .kpi-card[data-category="store-out-stock"] .kpi-title {
-        color: #475569;
-    }
-
     .kpi-icon {
-        width: 36px;
-        height: 36px;
-        border-radius: 10px;
+        width: 34px;
+        height: 34px;
+        border-radius: var(--radius-sm);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 18px;
-        transition: all 0.3s ease;
-        background: rgba(255, 255, 255, 0.3);
-        backdrop-filter: blur(10px);
-    }
-
-    /* Icon colors matching titles */
-    .kpi-card[data-category="store-pending"] .kpi-icon {
-        color: #0c4a6e;
-    }
-
-    .kpi-card[data-category="store-approved"] .kpi-icon {
-        color: #14532d;
-    }
-
-    .kpi-card[data-category="store-drafts"] .kpi-icon {
-        color: #581c87;
-    }
-
-    .kpi-card[data-category="store-near-expiry"] .kpi-icon {
-        color: #a16207;
-    }
-
-    .kpi-card[data-category="store-expired"] .kpi-icon {
-        color: #b91c1c;
-    }
-
-    .kpi-card[data-category="store-disposal"] .kpi-icon {
-        color: #be185d;
-    }
-
-    .kpi-card[data-category="store-low-stock"] .kpi-icon {
-        color: #c2410c;
-    }
-
-    .kpi-card[data-category="store-out-stock"] .kpi-icon {
+        font-size: 16px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
         color: #475569;
+        transition: color 0.15s ease, border-color 0.15s ease;
     }
 
     .kpi-card:hover .kpi-icon {
-        transform: scale(1.1);
-        background: rgba(255, 255, 255, 0.5);
+        border-color: #cbd5e1;
+        color: #0f172a;
     }
 
     .kpi-value {
-        font-size: 48px;
-        font-weight: 900;
-        line-height: 1;
-        text-align: center;
+        font-size: 28px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: #0f172a;
+        line-height: 1.1;
+        text-align: left;
         display: flex;
         align-items: center;
-        justify-content: center;
-    }
-
-    /* Value colors matching other elements */
-    .kpi-card[data-category="store-pending"] .kpi-value {
-        color: #0369a1;
-    }
-
-    .kpi-card[data-category="store-approved"] .kpi-value {
-        color: #15803d;
-    }
-
-    .kpi-card[data-category="store-drafts"] .kpi-value {
-        color: #7c2d12;
-    }
-
-    .kpi-card[data-category="store-near-expiry"] .kpi-value {
-        color: #a16207;
-    }
-
-    .kpi-card[data-category="store-expired"] .kpi-value {
-        color: #b91c1c;
-    }
-
-    .kpi-card[data-category="store-disposal"] .kpi-value {
-        color: #be185d;
-    }
-
-    .kpi-card[data-category="store-low-stock"] .kpi-value {
-        color: #c2410c;
-    }
-
-    .kpi-card[data-category="store-out-stock"] .kpi-value {
-        color: #475569;
+        min-height: 32px;
     }
 
     /* Loading spinner in cards */
     .kpi-value .loading-spinner {
-        width: 28px;
-        height: 28px;
-        border: 3px solid rgba(255, 255, 255, 0.3);
+        width: 20px;
+        height: 20px;
+        border: 2px solid #e2e8f0;
+        border-top-color: #062f62;
         margin: 0;
         border-radius: 50%;
         animation: spin 1s linear infinite;
-    }
-
-    .kpi-card[data-category="store-pending"] .loading-spinner {
-        border-top-color: #0c4a6e;
-    }
-
-    .kpi-card[data-category="store-approved"] .loading-spinner {
-        border-top-color: #14532d;
-    }
-
-    .kpi-card[data-category="store-drafts"] .loading-spinner {
-        border-top-color: #581c87;
-    }
-
-    .kpi-card[data-category="store-near-expiry"] .loading-spinner {
-        border-top-color: #a16207;
-    }
-
-    .kpi-card[data-category="store-expired"] .loading-spinner {
-        border-top-color: #b91c1c;
-    }
-
-    .kpi-card[data-category="store-disposal"] .loading-spinner {
-        border-top-color: #be185d;
-    }
-
-    .kpi-card[data-category="store-low-stock"] .loading-spinner {
-        border-top-color: #c2410c;
-    }
-
-    .kpi-card[data-category="store-out-stock"] .loading-spinner {
-        border-top-color: #475569;
     }
 
     @@keyframes spin {
@@ -1319,6 +1194,7 @@
             }
 
             function loadSummary() {
+                if (document.hidden) return;
                 const days  = parseInt($nearSel.val(), 10) || 30;
                 const dates = getDateRange();
                 $nearLbl.text(days);
@@ -1335,6 +1211,7 @@
                         updateKpiCard('kpi-oos', data.outOfStockCount, 'store-out-stock');
                     })
                     .fail(function (xhr) {
+                        if (!xhr || xhr.status === 401 || xhr.status === 0) return;
                         console.error('Summary load failed', xhr);
                         showAlert('danger', 'Failed to load dashboard summary. Please refresh the page.', 'Loading Error');
                     });
@@ -1357,6 +1234,7 @@
                         });
                     })
                     .fail(function (xhr) {
+                        if (!xhr || xhr.status === 401 || xhr.status === 0) return;
                         console.error('Low stock load failed', xhr);
                         showAlert('warning', 'Failed to load low stock data.', 'Data Loading Warning');
                     });
@@ -1382,6 +1260,7 @@
                         });
                     })
                     .fail(function (xhr) {
+                        if (!xhr || xhr.status === 401 || xhr.status === 0) return;
                         console.error('Pending load failed', xhr);
                         showAlert('warning', 'Failed to load pending indents data.', 'Data Loading Warning');
                     });
@@ -1709,6 +1588,13 @@
 
             // Auto-refresh every 30 seconds
             setInterval(loadSummary, 30000);
+
+            // Immediately refresh when switching back to tab
+            document.addEventListener('visibilitychange', function () {
+                if (!document.hidden) {
+                    loadSummary();
+                }
+            });
         })();
     </script>
 }

@@ -5,64 +5,64 @@
 }
 <!-- Include Master Common Styles -->
 <link href="~/css/master-common.css" rel="stylesheet" />
-<div id="alertContainer"></div>
-<style>
-    .bg-header {
-        background: linear-gradient(150deg, #112f60 0%, #3a4994 100%);
-    }
+<link href="~/css/diagnosis.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/immunization.css" rel="stylesheet" asp-append-version="true" />
 
-    #allRecordsTable_wrapper {
-        margin-top: 20px;
-    }
-</style>
+<div class="master-container diag-page immun-page">
+<div id="alertContainer"></div>
 
 <!-- Header Section -->
-<div class="row mb-4">
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-header bg-header text-white text-center">
-                <h5 class="mb-1">ITC LIMITED</h5>
-                <p class="mb-1">UNIT : <span id="dynamicUnitName">Loading...</span></p>
-                <p class="mb-1">MEDICAL DEPARTMENT</p>
-                <h6 class="mb-0" id="immunizationRecordTitle">EMPLOYEE IMMUNIZATION RECORD</h6>
+<div class="master-header">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb breadcrumb-master">
+            <li class="breadcrumb-item">Home</li>
+            <li class="breadcrumb-item active" aria-current="page">Employee Immunization</li>
+        </ol>
+    </nav>
+    <h1 class="master-title">
+        <i class="bi bi-shield-plus"></i>
+        <span class="immun-record-title" id="immunizationRecordTitle">EMPLOYEE IMMUNIZATION RECORD</span>
+    </h1>
+    <p class="master-subtitle">ITC LIMITED &middot; UNIT : <span id="dynamicUnitName">Loading...</span> &middot; MEDICAL DEPARTMENT</p>
+</div>
+
+<!-- Immunization Type and Employee Search Section -->
+<div class="master-card mb-3">
+    <div class="card-body p-3">
+        <div class="row g-2 align-items-end" id="searchSection">
+            <div class="col-12 col-lg-5">
+                <label for="immunizationTypeFilter" class="form-label">Immunization Type</label>
+                <select class="form-select" id="immunizationTypeFilter">
+                    <option value="">--Select--</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label for="empIdInput" class="form-label">Employee ID</label>
+                <input type="text" class="form-control" id="empIdInput" autocomplete="off" placeholder="Enter Employee ID" />
+            </div>
+
+            <div class="col-auto">
+                <button class="btn btn-primary" id="loadBtn">Get Details</button>
+            </div>
+
+            <div class="col-auto">
+                <button class="btn btn-outline-secondary" id="backToAllRecordsBtn" style="display: none;">
+                    <i class="bi bi-arrow-left"></i> Back to All Records
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Immunization Type and Employee Search Section -->
-<div class="row align-items-end mb-3" id="searchSection">
-    <div class="col-md-4">
-        <label for="immunizationTypeFilter" class="form-label">Immunization Type</label>
-        <select class="form-select" id="immunizationTypeFilter">
-            <option value="">--Select--</option>
-        </select>
-    </div>
-
-    <div class="col-md-4">
-        <label for="empIdInput" class="form-label">Employee ID</label>
-        <input type="text" class="form-control" id="empIdInput" autocomplete="off" placeholder="Enter Employee ID" />
-    </div>
-
-    <div class="col-auto">
-        <button class="btn btn-primary" id="loadBtn" style="margin-top: 32px;">Get Details</button>
-    </div>
-
-    <div class="col-auto">
-        <button class="btn btn-secondary" id="backToAllRecordsBtn" style="margin-top: 32px; display: none;">
-            <i class="bi bi-arrow-left"></i> Back to All Records
-        </button>
-    </div>
-</div>
-
 <!-- All Immunization Records Table -->
-<div id="allRecordsTableContainer" class="card mb-4">
-    <div class="card-header bg-light">
-        <h6 class="mb-0">All Immunization Records</h6>
+<div id="allRecordsTableContainer" class="master-card mb-4">
+    <div class="card-header bg-white border-bottom py-2 px-3">
+        <h6 class="mb-0 diag-section-title">All Immunization Records</h6>
     </div>
-    <div class="card-body">
+    <div class="card-body p-3">
         <div class="table-responsive">
-            <table id="allRecordsTable" class="table table-striped table-hover" style="width:100%">
+            <table id="allRecordsTable" class="table table-hover align-middle" style="width:100%">
                 <thead class="table-light">
                     <tr>
                         <th>Emp ID</th>
@@ -86,6 +86,7 @@
 <div id="immunizationFormContainer">
     <!-- Partial view will be injected here -->
 </div>
+</div> <!-- End master-container -->
 
 @section Scripts {
     <link href="~/lib/datatables/css/datatables.min.css" rel="stylesheet" />

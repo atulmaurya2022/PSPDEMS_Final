@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -11,7 +11,7 @@ namespace EMS.WebApp.Services
         public MedCategoryRepository(ApplicationDbContext db) => _db = db;
 
         public async Task<List<MedCategory>> ListAsync() =>
-            await _db.Set<MedCategory>().ToListAsync();
+            await _db.Set<MedCategory>().AsNoTracking().ToListAsync();
 
         public async Task<MedCategory?> GetByIdAsync(int id) =>
             await _db.Set<MedCategory>().FindAsync(id);

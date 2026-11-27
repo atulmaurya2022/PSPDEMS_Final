@@ -1,38 +1,43 @@
 ﻿@{
     ViewData["Title"] = "Logged Out";
+    Layout = "_SystemLayout";
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header">
-                    <h4 class="mb-0">Session Ended</h4>
-                </div>
-                <div class="card-body text-center">
-                    @if (!string.IsNullOrEmpty(ViewBag.Message))
-                    {
-                        <div class="alert alert-info">
-                            @ViewBag.Message
-                        </div>
-                    }
+<div class="sys-card">
+    <div class="sys-head">
+        <img class="sys-logo" src="~/images/itclogo.png" alt="ITC Limited" />
+        <span class="sys-head-name">Employee Medical System</span>
+    </div>
+    <div class="sys-body">
+        @if (ViewBag.Reason == "SessionTimeout")
+        {
+            <span class="sys-icon sys-icon--warning"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+        }
+        else
+        {
+            <span class="sys-icon"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+        }
 
-                    @if (ViewBag.Reason == "SessionTimeout")
-                    {
-                        <i class="fas fa-clock text-warning" style="font-size: 48px; margin-bottom: 20px;"></i>
-                        <p class="text-muted">For your security, we automatically log you out after a period of inactivity.</p>
-                    }
-                    else
-                    {
-                        <i class="fas fa-sign-out-alt text-info" style="font-size: 48px; margin-bottom: 20px;"></i>
-                        <p class="text-muted">You have been successfully logged out.</p>
-                    }
+        <h1>Session Ended</h1>
 
-                    <a href="@Url.Action("Login", "Account")" class="btn btn-primary">
-                        <i class="fas fa-sign-in-alt"></i> Login Again
-                    </a>
-                </div>
-            </div>
+        @if (!string.IsNullOrEmpty(ViewBag.Message))
+        {
+            <div class="sys-note" role="status">@ViewBag.Message</div>
+        }
+
+        @if (ViewBag.Reason == "SessionTimeout")
+        {
+            <p>For your security, we automatically log you out after a period of inactivity.</p>
+        }
+        else
+        {
+            <p>You have been successfully logged out.</p>
+        }
+
+        <div class="sys-actions">
+            <a href="@Url.Action("Login", "Account")" class="btn btn-primary">
+                <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Login Again
+            </a>
         </div>
     </div>
 </div>

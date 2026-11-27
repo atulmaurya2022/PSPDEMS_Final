@@ -1,3 +1,4 @@
+using EMS.WebApp.Filters;
 using EMS.WebApp.Data;
 using EMS.WebApp.Extensions;
 using EMS.WebApp.Services;
@@ -104,31 +105,6 @@ namespace EMS.WebApp.Controllers
 
                     return PartialView("_CreateEdit", model);
                 }
-
-                // Rate limiting logic
-                var userId = User.FindFirst("user_id")?.Value ?? "anonymous";
-                var cacheKey = $"rate_limit_create_sysrole_{userId}";
-
-                var timestamps = _cache.GetOrCreate(cacheKey, entry =>
-                {
-                    entry.SlidingExpiration = TimeSpan.FromMinutes(5);
-                    return new List<DateTime>();
-                });
-
-                timestamps.RemoveAll(t => t < DateTime.UtcNow.AddMinutes(-5));
-
-                if (timestamps.Count >= 5)
-                {
-                    // Log rate limit violation
-                    await _auditService.LogAsync("sys_role", "CREATE_RATE_LIMITED", recordId, null, model,
-                        $"Rate limit exceeded: {timestamps.Count} attempts in 5 minutes");
-
-                    ViewBag.Error = "⚠ You can only create 5 roles every 5 minutes. Please wait and try again.";
-                    return PartialView("_CreateEdit", model);
-                }
-
-                timestamps.Add(DateTime.UtcNow);
-                _cache.Set(cacheKey, timestamps, TimeSpan.FromMinutes(5));
 
                 // Set audit fields for creation
                 var currentUser = GetCurrentUserName();
@@ -257,31 +233,6 @@ namespace EMS.WebApp.Controllers
 
                     return PartialView("_CreateEdit", model);
                 }
-
-                // Rate limiting logic
-                var userId = User.FindFirst("user_id")?.Value ?? "anonymous";
-                var cacheKey = $"rate_limit_edit_sysrole_{userId}";
-
-                var timestamps = _cache.GetOrCreate(cacheKey, entry =>
-                {
-                    entry.SlidingExpiration = TimeSpan.FromMinutes(5);
-                    return new List<DateTime>();
-                });
-
-                timestamps.RemoveAll(t => t < DateTime.UtcNow.AddMinutes(-5));
-
-                if (timestamps.Count >= 10)
-                {
-                    // Log rate limit violation
-                    await _auditService.LogAsync("sys_role", "UPDATE_RATE_LIMITED", recordId, oldRole, model,
-                        $"Rate limit exceeded: {timestamps.Count} attempts in 5 minutes");
-
-                    ViewBag.Error = "⚠ You can only edit 10 roles every 5 minutes. Please wait and try again.";
-                    return PartialView("_CreateEdit", model);
-                }
-
-                timestamps.Add(DateTime.UtcNow);
-                _cache.Set(cacheKey, timestamps, TimeSpan.FromMinutes(5));
 
                 // Update with audit fields preservation
                 await _repo.UpdateAsync(model, GetCurrentUserName(), GetISTDateTime());

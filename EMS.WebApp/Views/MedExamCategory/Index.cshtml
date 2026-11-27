@@ -5,7 +5,7 @@
 <!-- Include Master Common Styles -->
 <link href="~/css/master-common.css" rel="stylesheet" />
 
-<div class="master-container">
+<div class="master-container masters-page">
     <!-- Alert Container -->
     <div id="alertContainer"></div>
 
@@ -27,7 +27,7 @@
             </div>
             <div class="d-flex align-items-center gap-3">
                 <div class="position-relative">
-                    <input type="text" class="form-control" placeholder="Search exam categories..." id="searchBox" style="min-width: 250px; padding-left: 40px !important;" />
+                    <input type="text" class="form-control" placeholder="Search exam categories..." id="searchBox" aria-label="Search exam categories" style="min-width: 250px; padding-left: 40px !important;" />
                     <i class="bi bi-search position-absolute" style="left: 12px; top: 50%; transform: translateY(-50%); color: #6b7280;"></i>
                 </div>
                 <button id="btnCreate" class="btn btn-add-master">
@@ -305,7 +305,7 @@
             });
 
             // Enhanced search functionality
-            $('#searchBox').on('keyup', function() {
+            $('#searchBox').on('input', function() {
                 tbl.search(this.value).draw();
             });
 
@@ -682,7 +682,11 @@
           }
 
                   // Force one full pass so prefilled Edit forms start green and without icons
+        // A new record opens clean; only an existing one is validated on open
+        var isNewRecord = ($form.attr('action') || '').includes('Create');
+
         (function forceInitialValidation() {
+          if (isNewRecord) return;
           if ($form.data('validator')) {
             $form.validate().form();  // run built-in rules and trigger un/highlight
           }
@@ -693,7 +697,7 @@
         })();
 
           // Initial pass (immediate show without clicking into fields)
-          setTimeout(forceInitialValidation, 0);
+          if (!isNewRecord) setTimeout(forceInitialValidation, 0);
 
           // (keep the rest of your handlers + submit gate exactly as before)
           $form

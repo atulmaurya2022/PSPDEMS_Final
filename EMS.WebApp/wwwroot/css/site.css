@@ -1,92 +1,58 @@
-﻿/* =============================
-   SUBTLE LIQUID GLASS ENTERPRISE THEME
-   Clean, Professional, Minimal Design System
-   Append this section to site.css (after line 593)
-   ============================= */
+/* ==========================================================================
+   CLINICAL & INDUSTRIAL EMS DESIGN SYSTEM
+   Exact, Clean, Restrained Corporate Medical Palette
+   ========================================================================== */
 
-/* === Clean Professional Color System === */
 :root {
-    /* Primary Colors - Subtle and Professional */
+    /* Primary Brand: Corporate Deep Navy */
     --primary-blue: #062f62;
-/*    --primary-blue: #3B82F6;*/
-    --primary-blue-light: #60A5FA;
-    --primary-blue-dark: #2563EB;
-    --primary-gradient: linear-gradient(150deg, #112f60 0%, #3a4994 100%);
-    --primary-gradient-subtle: linear-gradient(135deg, #F0F7FF 0%, #E6F2FF 100%);
-    /* Functional Colors */
-    --success-color: #10B981;
-    --warning-color: #F59E0B;
-    --danger-color: #EF4444;
-    --info-color: #06B6D4;
-    /* Liquid Glass Variables - Very Subtle */
-    --glass-white: rgba(255, 255, 255, 0.72);
-    --glass-white-solid: rgba(255, 255, 255, 0.92);
-    --glass-header: rgba(255, 255, 255, 0.85);
-    --glass-border: rgba(0, 0, 0, 0.06);
-    --blur-strength: 10px;
-    /* Neutral Colors */
-    /*    --bg-primary: #FAFBFC;*/
-    --bg-primary: #a4f0ff2b;
-    --bg-secondary: #F5F7FA;
-    --bg-white: #FFFFFF;
-    --text-primary: #1F2937;
-    --text-secondary: #6B7280;
-    --text-light: #9CA3AF;
-    --border-color: #E5E7EB;
-    /* Shadows - Very Soft */
-    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
-    --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.06);
-    --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.08);
-    --shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.1);
-    --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.15);
-    /* Spacing & Radius */
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 20px;
-    --radius-pill: 50px;
+    --primary-blue-hover: #0b3d7a;
+    --primary-blue-subtle: #f1f5f9;
+    --primary-gradient: #062f62;
+    --primary-gradient-subtle: #f1f5f9;
+
+    /* Functional Tones (Restrained, Medical Context) */
+    --success-color: #16a34a;
+    --warning-color: #d97706;
+    --danger-color: #dc2626;
+    --info-color: #0284c7;
+
+    /* Neutral Ramps: Ink / Slate */
+    --bg-primary: #f8fafc;
+    --bg-secondary: #f1f5f9;
+    --bg-white: #ffffff;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-light: #64748b;
+    --border-color: #e2e8f0;
+    --border-subtle: #cbd5e1;
+
+    /* Shadows: Subtle & Natural */
+    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -4px rgba(0, 0, 0, 0.06);
+    --shadow-glow: none;
+
+    /* Spacing & Nested Radius */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-pill: 9999px;
 }
 
 /* === Clean Background === */
 html, body {
-/*    background: var(--bg-primary) !important;*/
-    background: var(--bg-primary) !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif !important;
+    background: #f8fafc !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
     color: var(--text-primary) !important;
-    line-height: 1.6;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }
 
-    /* Optional: Very subtle gradient background */
-    body::before {
-        content: '';
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: linear-gradient(180deg, var(--bg-white) 0%, var(--bg-secondary) 50%, var(--bg-primary) 100%);
-        z-index: -1;
-        opacity: 0.5;
-    }
-
-/* === Subtle Glass Effect Helper === */
-.glass {
-    background: var(--glass-white-solid) !important;
-    backdrop-filter: blur(var(--blur-strength)) !important;
-    -webkit-backdrop-filter: blur(var(--blur-strength)) !important;
-    border: 1px solid var(--glass-border) !important;
-    border-radius: var(--radius-md) !important;
-    box-shadow: var(--shadow-sm) !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-    .glass:hover {
-        box-shadow: var(--shadow-md) !important;
-    }
-
-/* === Clean Liquid Glass Header === */
+/* === Solid Navigation Header === */
 .app-header {
     position: fixed;
     top: 0;
@@ -94,43 +60,34 @@ html, body {
     right: 0;
     height: 64px;
     padding: 0 24px !important;
-    background: var(--glass-header) !important;
-    backdrop-filter: blur(20px) saturate(180%) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
-    border-bottom: 1px solid var(--glass-border) !important;
-    box-shadow: var(--shadow-sm) !important;
+    background: #ffffff !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    box-shadow: var(--shadow-xs) !important;
     z-index: 1030;
     display: flex;
     align-items: center;
 }
 
-    /* Header after scroll - slightly more opaque */
     .app-header.scrolled {
-        background: var(--glass-white-solid) !important;
-        box-shadow: var(--shadow-md) !important;
+        background: #ffffff !important;
+        box-shadow: var(--shadow-sm) !important;
     }
 
     .app-header .navbar-brand {
-        font-size: 1.375rem !important;
+        font-size: 1.125rem !important;
         font-weight: 600 !important;
         color: var(--text-primary) !important;
         display: flex;
         align-items: center;
         gap: 10px;
-        transition: transform 0.2s ease;
     }
 
-        .app-header .navbar-brand:hover {
-            transform: translateX(2px);
-        }
+    .app-header .navbar-brand img {
+        height: 32px;
+        width: auto;
+    }
 
-        .app-header .navbar-brand img {
-            height: 36px;
-            width: auto;
-            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.1));
-        }
-
-/* === Clean Navigation - No Sidebar, Only Navbar === */
+/* === Clean Navigation === */
 .top-nav {
     display: flex;
     gap: 4px;
@@ -145,77 +102,59 @@ html, body {
     .top-nav .nav-link {
         color: var(--text-secondary) !important;
         font-weight: 500 !important;
-        font-size: 14px !important;
-        padding: 8px 16px !important;
+        font-size: 13.5px !important;
+        padding: 6px 12px !important;
         border-radius: var(--radius-sm) !important;
-        transition: all 0.2s ease !important;
+        transition: background-color 0.15s ease, color 0.15s ease !important;
         position: relative;
         white-space: nowrap;
     }
 
         .top-nav .nav-link:hover {
-            color: var(--primary-blue) !important;
-            background: var(--primary-gradient-subtle) !important;
+            color: var(--text-primary) !important;
+            background: var(--bg-secondary) !important;
         }
 
-        .top-nav .nav-link.active {
+        .top-nav .nav-link.active,
+        .top-nav .nav-item.has-active-item > .nav-link {
             color: var(--primary-blue) !important;
-            background: var(--primary-gradient-subtle) !important;
+            background: #e2e8f0 !important;
         }
 
-        /* Icon styling in nav */
         .top-nav .nav-link i {
             font-size: 14px;
             margin-right: 6px;
-            opacity: 0.8;
+            color: var(--text-light);
         }
 
     /* === Clean Dropdown Menus === */
     .top-nav .dropdown-menu {
-        background: var(--bg-white) !important;
-        border: 1px solid var(--glass-border) !important;
+        background: #ffffff !important;
+        border: 1px solid var(--border-color) !important;
         border-radius: var(--radius-md) !important;
-        box-shadow: var(--shadow-lg) !important;
-        padding: 8px !important;
-        margin-top: 8px !important;
+        box-shadow: var(--shadow-md) !important;
+        padding: 6px !important;
+        margin-top: 6px !important;
         min-width: 200px;
-        animation: fadeInDown 0.2s ease;
     }
-
-@keyframes fadeInDown {
-    from {
-        opacity: 0;
-        transform: translateY(-8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-body {
-    background: linear-gradient(180deg, #e0e8f6 0%, #ffffff 100%) !important;
-}
 
 .dropdown-item {
     border-radius: var(--radius-sm) !important;
-    padding: 10px 14px !important;
+    padding: 8px 12px !important;
     color: var(--text-secondary) !important;
-    font-size: 14px !important;
+    font-size: 13.5px !important;
     font-weight: 400 !important;
-    transition: all 0.15s ease !important;
-    position: relative;
-    margin: 2px 0 !important;
+    transition: background-color 0.15s ease, color 0.15s ease !important;
+    margin: 1px 0 !important;
 }
 
     .dropdown-item:hover {
-        background: var(--primary-gradient-subtle) !important;
-        color: var(--primary-blue) !important;
-        transform: translateX(2px);
+        background: var(--bg-secondary) !important;
+        color: var(--text-primary) !important;
     }
 
     .dropdown-item.active {
-        background: var(--primary-gradient-subtle) !important;
+        background: #e2e8f0 !important;
         color: var(--primary-blue) !important;
     }
 
@@ -376,67 +315,69 @@ input[type="search"].form-control {
                 background: var(--bg-white) !important;
             }
 
-/* === Subtle Gradient Buttons === */
+/* === Clean Restrained Buttons === */
 .btn {
     border-radius: var(--radius-sm) !important;
-    padding: 9px 18px !important;
+    padding: 8px 16px !important;
     font-weight: 500 !important;
-    font-size: 14px !important;
-    transition: all 0.2s ease !important;
-    border: none !important;
+    font-size: 13.5px !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+    border: 1px solid transparent !important;
     display: inline-flex;
     align-items: center;
     gap: 6px;
     position: relative;
-    overflow: hidden;
 }
 
-/* Primary button with subtle gradient */
+/* Primary button: Corporate Navy */
 .btn-primary {
-    background: var(--primary-gradient) !important;
-    color: white !important;
-    box-shadow: var(--shadow-sm) !important;
+    background-color: var(--primary-blue) !important;
+    border-color: var(--primary-blue) !important;
+    color: #ffffff !important;
+    box-shadow: var(--shadow-xs) !important;
 }
 
     .btn-primary:hover {
-        transform: translateY(-1px);
-        box-shadow: var(--shadow-md), var(--shadow-glow) !important;
+        background-color: var(--primary-blue-hover) !important;
+        border-color: var(--primary-blue-hover) !important;
+        color: #ffffff !important;
     }
 
     .btn-primary:active {
-        transform: translateY(0);
+        background-color: var(--primary-blue) !important;
     }
 
 /* Outline button */
 .btn-outline-primary {
-    background: var(--bg-white) !important;
+    background-color: transparent !important;
     color: var(--primary-blue) !important;
-    border: 1.5px solid var(--primary-blue) !important;
+    border: 1px solid var(--border-subtle) !important;
 }
 
     .btn-outline-primary:hover {
-        background: var(--primary-gradient-subtle) !important;
+        background-color: var(--bg-secondary) !important;
         border-color: var(--primary-blue) !important;
         color: var(--primary-blue) !important;
     }
 
-/* Secondary buttons */
+/* Secondary button */
 .btn-secondary {
-    background: linear-gradient(135deg, #F3F4F6 0%, #E5E7EB 100%) !important;
+    background-color: #ffffff !important;
+    border-color: var(--border-subtle) !important;
     color: var(--text-secondary) !important;
     box-shadow: var(--shadow-xs) !important;
 }
 
     .btn-secondary:hover {
-        background: linear-gradient(135deg, #E5E7EB 0%, #D1D5DB 100%) !important;
-        transform: translateY(-1px);
-        box-shadow: var(--shadow-sm) !important;
+        background-color: var(--bg-secondary) !important;
+        border-color: var(--border-subtle) !important;
+        color: var(--text-primary) !important;
     }
 
 /* Small button variant */
 .btn-sm {
-    padding: 6px 14px !important;
-    font-size: 13px !important;
+    padding: 5px 12px !important;
+    font-size: 12.5px !important;
 }
 
 /* === Clean Alerts === */
@@ -2484,10 +2425,10 @@ a:not(.btn):not(.nav-link):not(.dropdown-item):not(.navbar-brand) {
 }
 
 .mainTexinNav {
-    font-family: var(--bs-body-font-family);
-    font-size: larger;
-    font-weight: bold;
+    font-size: 15px;
+    font-weight: 600;
     color: var(--primary-blue);
+    letter-spacing: -0.01em;
 }
 
 .aligntnavcenter {

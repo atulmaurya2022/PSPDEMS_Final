@@ -305,7 +305,7 @@ namespace EMS.WebApp.Controllers
 
                 // Check for items user cannot dispose based on role
                 var unauthorizedItems = itemsToValidate
-                    .Where(item => !_repo.CanUserAccessSourceTypeAsync(item.SourceType, userRole).Result)
+                    .Where(item => !_repo.CanUserAccessSourceType(item.SourceType, userRole))
                     .ToList();
 
                 if (unauthorizedItems.Any())

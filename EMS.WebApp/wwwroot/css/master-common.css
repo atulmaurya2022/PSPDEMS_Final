@@ -23,44 +23,31 @@
     padding: 24px;
 }
 
-/* === Enhanced Master Header === */
+/* === Clean Master Header === */
 .master-header {
-    background: var(--master-bg-card);
-    border-radius: var(--master-radius);
-    box-shadow: var(--master-shadow);
-    border: 1px solid var(--master-border);
-    padding: 28px 32px;
-    margin-bottom: 24px;
+    background: #ffffff;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-xs);
+    border: 1px solid var(--border-color);
+    padding: 20px 24px;
+    margin-bottom: 20px;
     position: relative;
-    overflow: hidden;
-    padding-bottom: 5px;
 }
 
-    .master-header::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 4px;
-        background: var(--primary-gradient);
-    }
-
 .breadcrumb-master {
-    margin-bottom: 16px;
+    margin-bottom: 8px;
     padding: 0;
     background: transparent;
-    font-size: 13px;
+    font-size: 12.5px;
 }
 
     .breadcrumb-master .breadcrumb-item a {
         color: var(--text-secondary);
         text-decoration: none;
-        transition: color 0.2s ease;
     }
 
         .breadcrumb-master .breadcrumb-item a:hover {
-            color: var(--master-primary);
+            color: var(--primary-blue);
         }
 
     .breadcrumb-master .breadcrumb-item.active {
@@ -69,23 +56,23 @@
     }
 
 .master-title {
-    font-size: 28px;
-    font-weight: 700;
+    font-size: 20px;
+    font-weight: 600;
     color: var(--text-primary);
-    margin-bottom: 8px;
+    margin-bottom: 4px;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 }
 
     .master-title i {
-        color: var(--master-primary);
-        font-size: 24px;
+        color: var(--primary-blue);
+        font-size: 20px;
     }
 
 .master-subtitle {
     color: var(--text-secondary);
-    font-size: 15px;
+    font-size: 13px;
     margin: 0;
     font-weight: 400;
 }
@@ -301,93 +288,59 @@
         transform: translateY(0) !important;
     }
 
-/* === Action Buttons === */
-.btn-action-view {
-    background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%) !important;
-    border: none !important;
-    color: white !important;
-    padding: 8px 12px !important;
-    border-radius: 8px !important;
-    font-size: 12px !important;
-    transition: all 0.2s ease !important;
+/* === Quiet Action Buttons (Table Rows) === */
+.btn-action-view,
+.btn-action-edit,
+.btn-action-audit,
+.btn-action-delete {
+    background-color: #ffffff !important;
+    border: 1px solid var(--border-color) !important;
+    padding: 0 !important;
+    border-radius: var(--radius-sm) !important;
+    font-size: 13px !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    width: 36px !important;
-    height: 36px !important;
+    width: 30px !important;
+    height: 30px !important;
+    box-shadow: var(--shadow-xs) !important;
 }
 
+.btn-action-view {
+    color: #0284c7 !important;
+}
     .btn-action-view:hover {
-        transform: translateY(-2px) !important;
-        box-shadow: 0 6px 12px rgba(6, 182, 212, 0.3) !important;
-        /*color: white !important;*/
-        color: var(--primary-gradient) !important;
+        background-color: #f0f9ff !important;
+        border-color: #bae6fd !important;
+        color: #0369a1 !important;
     }
 
 .btn-action-edit {
-    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%) !important;
-    border: none !important;
-    color: white !important;
-    padding: 8px 12px !important;
-    border-radius: 8px !important;
-    font-size: 12px !important;
-    transition: all 0.2s ease !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 36px !important;
-    height: 36px !important;
+    color: var(--primary-blue) !important;
 }
-
     .btn-action-edit:hover {
-        transform: translateY(-2px) !important;
-        box-shadow: 0 6px 12px rgba(139, 92, 246, 0.3) !important;
-        /*color: white !important;*/
-        color: var(--primary-gradient) !important;
+        background-color: var(--bg-secondary) !important;
+        border-color: var(--border-subtle) !important;
+        color: var(--primary-blue-hover) !important;
     }
 
 .btn-action-audit {
-    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
-    border: none !important;
-    color: white !important;
-    padding: 8px 12px !important;
-    border-radius: 8px !important;
-    font-size: 12px !important;
-    transition: all 0.2s ease !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 36px !important;
-    height: 36px !important;
+    color: #d97706 !important;
 }
-
     .btn-action-audit:hover {
-        transform: translateY(-2px) !important;
-        box-shadow: 0 6px 12px rgba(245, 158, 11, 0.3) !important;
-        /*color: white !important;*/
-        color: var(--primary-gradient) !important;
+        background-color: #fffbeb !important;
+        border-color: #fde68a !important;
+        color: #b45309 !important;
     }
 
 .btn-action-delete {
-    background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
-    border: none !important;
-    color: white !important;
-    padding: 8px 12px !important;
-    border-radius: 8px !important;
-    font-size: 12px !important;
-    transition: all 0.2s ease !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    width: 36px !important;
-    height: 36px !important;
+    color: #dc2626 !important;
 }
-
     .btn-action-delete:hover {
-        transform: translateY(-2px) !important;
-        box-shadow: 0 6px 12px rgba(244, 63, 94, 0.3) !important;
-        /*color: white !important;*/
-        color: var(--primary-gradient) !important;
+        background-color: #fef2f2 !important;
+        border-color: #fecaca !important;
+        color: #b91c1c !important;
     }
 
 /* === Enhanced Modals === */

@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace EMS.WebApp.Services
@@ -7,9 +7,12 @@ namespace EMS.WebApp.Services
     {
         private readonly ApplicationDbContext _db;
 
-        public ImmunizationRepository(ApplicationDbContext db)
+        private readonly IUserPlantService? _userPlantService;
+
+        public ImmunizationRepository(ApplicationDbContext db, IUserPlantService? userPlantService = null)
         {
             _db = db;
+            _userPlantService = userPlantService;
         }
 
         public async Task<ImmunizationViewModel> LoadFormData(int empNo, int? userPlantId = null)
@@ -334,6 +337,9 @@ namespace EMS.WebApp.Services
 
         public async Task<int?> GetUserPlantIdAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantIdAsync(userName);
+
             var user = await _db.SysUsers
                 .Where(u => (u.adid == userName || u.email == userName || u.full_name == userName) && u.is_active)
                 .FirstOrDefaultAsync();

@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -11,9 +11,12 @@ namespace EMS.WebApp.Services
     {
         private readonly ApplicationDbContext _db;
 
-        public HealthProfileRepository(ApplicationDbContext db)
+        private readonly IUserPlantService? _userPlantService;
+
+        public HealthProfileRepository(ApplicationDbContext db, IUserPlantService? userPlantService = null)
         {
             _db = db;
+            _userPlantService = userPlantService;
         }
 
         public async Task<HealthProfileViewModel> LoadFormData(int empNo, DateTime? examDate = null, int? userPlantId = null)
@@ -404,6 +407,9 @@ namespace EMS.WebApp.Services
         // NEW: Helper method to get user's plant ID
         public async Task<int?> GetUserPlantIdAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantIdAsync(userName);
+
             var user = await _db.SysUsers
                 .FirstOrDefaultAsync(u => (u.adid == userName || u.email == userName || u.full_name == userName) && u.is_active);
 

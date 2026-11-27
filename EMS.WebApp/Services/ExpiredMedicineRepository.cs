@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -10,7 +10,13 @@ namespace EMS.WebApp.Services
     {
         private readonly ApplicationDbContext _db;
 
-        public ExpiredMedicineRepository(ApplicationDbContext db) => _db = db;
+        private readonly IUserPlantService? _userPlantService;
+
+        public ExpiredMedicineRepository(ApplicationDbContext db, IUserPlantService? userPlantService = null)
+        {
+            _db = db;
+            _userPlantService = userPlantService;
+        }
 
         public async Task<string?> GetPlantCodeByIdAsync(int plantId)
         {
@@ -1061,6 +1067,9 @@ namespace EMS.WebApp.Services
         // ======= HELPER METHODS FOR PLANT-BASED OPERATIONS AND ROLE-BASED ACCESS =======
         public async Task<int?> GetUserPlantIdAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantIdAsync(userName);
+
             var user = await _db.SysUsers
                 .FirstOrDefaultAsync(u => (u.adid == userName || u.email == userName || u.full_name == userName) && u.is_active);
 
@@ -1090,7 +1099,7 @@ namespace EMS.WebApp.Services
         }
 
         // ======= FIXED: Source type validation methods =======
-        public async Task<bool> CanUserAccessSourceTypeAsync(string sourceType, string? userRole)
+        public bool CanUserAccessSourceType(string sourceType, string? userRole)
         {
             if (string.IsNullOrEmpty(userRole))
                 return true;
@@ -1105,6 +1114,11 @@ namespace EMS.WebApp.Services
                 return true; // Doctors can access both
 
             return true; // Default: allow access if role doesn't match known patterns
+        }
+
+        public Task<bool> CanUserAccessSourceTypeAsync(string sourceType, string? userRole)
+        {
+            return Task.FromResult(CanUserAccessSourceType(sourceType, userRole));
         }
 
         public async Task<List<string>> GetAccessibleSourceTypesAsync(string? userRole)

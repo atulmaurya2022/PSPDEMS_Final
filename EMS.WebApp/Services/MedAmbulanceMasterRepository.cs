@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace EMS.WebApp.Services
@@ -9,7 +9,7 @@ namespace EMS.WebApp.Services
         public MedAmbulanceMasterRepository(ApplicationDbContext db) => _db = db;
 
         public async Task<List<MedAmbulanceMaster>> ListAsync() =>
-          await _db.med_ambulance_masters.ToListAsync();
+          await _db.med_ambulance_masters.AsNoTracking().ToListAsync();
 
         public async Task<MedAmbulanceMaster> GetByIdAsync(int id) =>
           await _db.med_ambulance_masters.FindAsync(id);

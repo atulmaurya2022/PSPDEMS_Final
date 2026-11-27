@@ -37,65 +37,6 @@ namespace EMS.WebApp.Controllers
             return View();
         }
 
-        // POST: /Account/Login
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Login(string user_name, string password)
-        {
-            if (string.IsNullOrWhiteSpace(user_name) || string.IsNullOrWhiteSpace(password))
-            {
-                ViewBag.Error = "Email and Password are required.";
-                return View();
-            }
-
-            var user = await _repo.GetByEmailAndPasswordAsync(user_name, password);
-
-            if (user == null)
-            {
-                ViewBag.Error = "Invalid credentials or user is inactive.";
-                return View();
-            }
-
-            // If already logged in and user hasn't confirmed override
-            if (!string.IsNullOrEmpty(user.SessionToken))
-            {
-                TempData["user_name"] = user_name;
-                return RedirectToAction("ConfirmSessionOverride");
-            }
-            await SignInUser(user);
-            return RedirectToAction("Index", "Home");
-        }
-
-        [HttpGet]
-        public IActionResult ConfirmSessionOverride()
-        {
-            ViewBag.user_name = TempData["user_name"];
-            return View();
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ProceedConfirmedLogin(string user_name, string password)
-        {
-            var user = await _repo.GetByEmailAndPasswordAsync(user_name, password);
-
-            if (user == null)
-            {
-                ViewBag.Error = "Invalid credentials.";
-                return RedirectToAction("Login");
-            }
-
-            await SignInUser(user);
-            return RedirectToAction("Index", "Home");
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult ConfirmSessionOverride(string user_name, string password)
-        {
-            return RedirectToAction("Login", new { user_name, confirm = true });
-        }
-
         private async Task SignInUser(SysUser user)
         {
             // Generate a new session token
@@ -142,6 +83,7 @@ namespace EMS.WebApp.Controllers
             // Add role and plant information to claims
             if (userWithDetails?.SysRole != null)
             {
+                claims.Add(new Claim(ClaimTypes.Role, userWithDetails.SysRole.role_name));
                 claims.Add(new Claim("RoleName", userWithDetails.SysRole.role_name));
                 claims.Add(new Claim("RoleId", userWithDetails.role_id.ToString()));
             }

@@ -5,7 +5,7 @@
 <!-- Include Master Common Styles -->
 <link href="~/css/master-common.css" rel="stylesheet" />
 
-<div class="master-container">
+<div class="master-container masters-page">
     <!-- Alert Container -->
     <div id="alertContainer"></div>
 
@@ -25,23 +25,22 @@
                 </h1>
                 <p class="master-subtitle">Manage employee information and organizational assignments</p>
             </div>
-            <div class="d-flex align-items-center gap-3">
-                <div class="position-relative">
-                    <input type="text" class="form-control" placeholder="Search employees..." id="searchBox" style="min-width: 250px; padding-left: 40px !important;" />
-                    <i class="bi bi-search position-absolute" style="left: 12px; top: 50%; transform: translateY(-50%); color: #6b7280;"></i>
+            <div class="d-flex align-items-center gap-2">
+                <div class="search-box">
+                    <input type="text" class="form-control" placeholder="Search employees..." id="searchBox" aria-label="Search employees" style="min-width: 260px;" />
                 </div>
-                <button id="btnCreate" class="btn btn-add-master">
+                <button id="btnCreate" class="btn btn-primary">
                     <i class="bi bi-plus-lg"></i>
-                    Add Employee
+                    <span>Add Employee</span>
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Enhanced DataTable Container -->
+    <!-- DataTable Container -->
     <div class="master-form">
         <div class="card-body p-0">
-            <table id="tblEmployee" class="table table-striped table-glass glass-table mb-0">
+            <table id="tblEmployee" class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -213,10 +212,13 @@
                 }
             }
 
-            // Enhanced DataTable
+            // Enhanced DataTable with Server-Side Pagination
             const tbl = $('#tblEmployee').DataTable({
+                processing: true,
+                serverSide: true,
                 ajax: {
                     url: '@Url.Action("LoadData")',
+                    type: 'POST',
                     dataSrc: 'data',
                     error: function(xhr, error, code) {
                         console.error('DataTable error:', error);
@@ -339,7 +341,7 @@
             });
 
             // Enhanced search functionality
-            $('#searchBox').on('keyup', function() {
+            $('#searchBox').on('input', function() {
                 tbl.search(this.value).draw();
             });
 
@@ -642,6 +644,7 @@
                 })
                 .always(function() {
                     isCheckingEmpId = false;
+                    updateSubmitButton();   // re-evaluate now the check has finished
                 });
             }
 
@@ -715,17 +718,19 @@
             updateCharCount(empIdInput, empIdCharCount, 20);
             updateCharCount(empNameInput, empNameCharCount, 100);
             updateCharCount(empGradeInput, empGradeCharCount, 10);
-            validateEmployeeId();
-            validateEmployeeName();
-            validateEmployeeGrade();
-            validateDateOfBirth();
-            validateRequiredFields();
+            // A new record opens clean; errors appear as the user types or presses Save
+            if (!(form.attr('action') || '').includes('Create')) {
+                validateEmployeeId();
+                validateEmployeeName();
+                validateEmployeeGrade();
+                validateDateOfBirth();
+                validateRequiredFields();
+            }
             updateSubmitButton();
 
             // Prevent form submission if validation fails
             form.on('submit', function(e) {
-                if (!validateEmployeeId() || !validateEmployeeName() || !validateEmployeeGrade() ||
-                    !validateDateOfBirth() || !validateRequiredFields() || isCheckingEmpId) {
+                if ([validateEmployeeId(), validateEmployeeName(), validateEmployeeGrade(), validateDateOfBirth(), validateRequiredFields()].some(valid => !valid) || isCheckingEmpId) {
                     e.preventDefault();
                     return false;
                 }

@@ -5,7 +5,7 @@
 <!-- Include Master Common Styles -->
 <link href="~/css/master-common.css" rel="stylesheet" />
 
-<div class="master-container">
+<div class="master-container masters-page">
     <!-- Alert Container -->
     <div id="alertContainer"></div>
 
@@ -27,12 +27,12 @@
             </div>
             <div class="d-flex align-items-center gap-3">
                 <div class="position-relative">
-                    <input type="text" class="form-control" placeholder="Search categories..." id="searchBox" style="min-width: 250px; padding-left: 40px !important;" />
+                    <input type="text" class="form-control" placeholder="Search categories..." id="searchBox" aria-label="Search categories" style="min-width: 250px; padding-left: 40px !important;" />
                     <i class="bi bi-search position-absolute" style="left: 12px; top: 50%; transform: translateY(-50%); color: #6b7280;"></i>
                 </div>
                 <button id="btnCreate" class="btn btn-add-master">
                     <i class="bi bi-plus-lg"></i>
-                    Add Category Master
+                    Add Category
                 </button>
             </div>
         </div>
@@ -267,7 +267,7 @@
                 pageLength: 25,
                 responsive: true,
                 language: {
-                    emptyTable: '<div class="empty-state-master"><i class="bi bi-grid-3x3"></i><h6>No Medical Categories Found</h6><p>No category records are available. Click "Add Category Master" to create your first medical category.</p></div>',
+                    emptyTable: '<div class="empty-state-master"><i class="bi bi-grid-3x3"></i><h6>No Medical Categories Found</h6><p>No category records are available. Click "Add Category" to create your first medical category.</p></div>',
                     processing: '<div class="loading-spinner-master"></div> Processing...',
                     loadingRecords: '<div class="loading-spinner-master"></div> Loading...',
                     zeroRecords: '<div class="empty-state-master"><i class="bi bi-search"></i><h6>No Results Found</h6><p>No medical categories match your search criteria.</p></div>'
@@ -279,7 +279,7 @@
             });
 
             // Enhanced search functionality
-            $('#searchBox').on('keyup', function() {
+            $('#searchBox').on('input', function() {
                 tbl.search(this.value).draw();
             });
 
@@ -469,6 +469,7 @@
                 })
                 .always(function() {
                     isCheckingName = false;
+                    updateSubmitButton();   // re-evaluate now the check has finished
                 });
             }
 
@@ -515,14 +516,17 @@
             updateCharCount(medCatNameInput, medCatNameCharCount, 80);
             updateCharCount(descTextarea, descCharCount, 250);
             updateCharCount(remarksTextarea, remarksCharCount, 250);
-            validateCategoryName();
-            validateDescription();
-            validateRemarks();
+            // A new record opens clean; errors appear as the user types or presses Save
+            if (!(form.attr('action') || '').includes('Create')) {
+                validateCategoryName();
+                validateDescription();
+                validateRemarks();
+            }
             updateSubmitButton();
 
             // Prevent form submission if validation fails
             form.on('submit', function(e) {
-                if (!validateCategoryName() || !validateDescription() || !validateRemarks() || isCheckingName) {
+                if ([validateCategoryName(), validateDescription(), validateRemarks()].some(valid => !valid) || isCheckingName) {
                     e.preventDefault();
                     return false;
                 }
@@ -569,7 +573,7 @@
 
             // Open Create Modal
             $('#btnCreate').click(function() {
-                showModalLoading('Add Medical Category Master', '<i class="bi bi-plus-lg"></i>');
+                showModalLoading('Add Category', '<i class="bi bi-plus-lg"></i>');
 
                 $.get('@Url.Action("Create")')
                     .done(function(html) {
@@ -587,7 +591,7 @@
             // Open Edit Modal
             $('#tblMedCat').on('click', '.edit', function () {
                 const id = $(this).data('id');
-                showModalLoading('Edit Medical Category Master', '<i class="bi bi-pencil"></i>');
+                showModalLoading('Edit Category', '<i class="bi bi-pencil"></i>');
 
                 $.get(`@Url.Action("Edit")/${id}`)
                     .done(function(html) {
@@ -606,7 +610,7 @@
             $('#tblMedCat').on('click', '.view', function (e) {
                 e.stopPropagation();
                 const id = $(this).data('id');
-                showModalLoading('View Medical Category Master', '<i class="bi bi-eye"></i>');
+                showModalLoading('View Category', '<i class="bi bi-eye"></i>');
 
                 $.get(`@Url.Action("Details")/${id}`)
                     .done(function(html) {

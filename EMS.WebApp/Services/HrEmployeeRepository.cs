@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace EMS.WebApp.Services
@@ -6,11 +6,17 @@ namespace EMS.WebApp.Services
     public class HrEmployeeRepository : IHrEmployeeRepository
     {
         private readonly ApplicationDbContext _db;
-        public HrEmployeeRepository(ApplicationDbContext db) => _db = db;
+        private readonly IUserPlantService? _userPlantService;
+
+        public HrEmployeeRepository(ApplicationDbContext db, IUserPlantService? userPlantService = null)
+        {
+            _db = db;
+            _userPlantService = userPlantService;
+        }
 
         public async Task<IEnumerable<HrEmployee>> ListWithBaseAsync(int? userPlantId = null)
         {
-            var query = _db.HrEmployees.AsQueryable();
+            var query = _db.HrEmployees.AsNoTracking().AsQueryable();
 
             // Plant-wise filtering - employees can only be viewed from user's plant
             if (userPlantId.HasValue)
@@ -26,9 +32,61 @@ namespace EMS.WebApp.Services
                 .ToListAsync();
         }
 
+        public async Task<(IEnumerable<HrEmployee> Items, int TotalCount, int FilteredCount)> GetPagedWithBaseAsync(
+            int? userPlantId = null,
+            int skip = 0,
+            int take = 10,
+            string? searchTerm = null,
+            string? sortColumn = null,
+            string? sortDirection = "asc")
+        {
+            var query = _db.HrEmployees.AsNoTracking().AsQueryable();
+
+            if (userPlantId.HasValue)
+            {
+                query = query.Where(e => e.plant_id == userPlantId.Value);
+            }
+
+            var totalCount = await query.CountAsync();
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                var term = searchTerm.Trim().ToLower();
+                query = query.Where(e => (e.emp_name != null && e.emp_name.ToLower().Contains(term))
+                                      || (e.emp_id != null && e.emp_id.ToLower().Contains(term))
+                                      || (e.org_department != null && e.org_department.dept_name.ToLower().Contains(term))
+                                      || (e.org_plant != null && e.org_plant.plant_name.ToLower().Contains(term)));
+            }
+
+            var filteredCount = await query.CountAsync();
+
+            query = (sortColumn?.ToLower(), sortDirection?.ToLower()) switch
+            {
+                ("emp_id", "desc") => query.OrderByDescending(e => e.emp_id),
+                ("emp_id", _) => query.OrderBy(e => e.emp_id),
+                ("emp_name", "desc") => query.OrderByDescending(e => e.emp_name),
+                ("emp_name", _) => query.OrderBy(e => e.emp_name),
+                ("emp_grade", "desc") => query.OrderByDescending(e => e.emp_Grade),
+                ("emp_grade", _) => query.OrderBy(e => e.emp_Grade),
+                ("dept_name", "desc") => query.OrderByDescending(e => e.org_department != null ? e.org_department.dept_name : ""),
+                ("dept_name", _) => query.OrderBy(e => e.org_department != null ? e.org_department.dept_name : ""),
+                _ => query.OrderBy(e => e.emp_name)
+            };
+
+            var items = await query
+                .Include(m => m.org_department)
+                .Include(m => m.org_plant)
+                .Include(m => m.org_employee_category)
+                .Skip(skip)
+                .Take(take)
+                .ToListAsync();
+
+            return (items, totalCount, filteredCount);
+        }
+
         public async Task<HrEmployee?> GetByIdWithBaseAsync(int id, int? userPlantId = null)
         {
-            var query = _db.HrEmployees.AsQueryable();
+            var query = _db.HrEmployees.AsNoTracking().AsQueryable();
 
             // Plant-wise filtering
             if (userPlantId.HasValue)
@@ -45,7 +103,7 @@ namespace EMS.WebApp.Services
 
         public async Task<IEnumerable<OrgDepartment>> GetDepartmentListAsync(int? userPlantId = null)
         {
-            var query = _db.org_departments.AsQueryable();
+            var query = _db.org_departments.AsNoTracking().AsQueryable();
 
             // Optionally filter departments by plant if there's a relationship
             // For now, returning all departments - modify if departments are plant-specific
@@ -54,7 +112,7 @@ namespace EMS.WebApp.Services
 
         public async Task<IEnumerable<OrgPlant>> GetPlantListAsync(int? userPlantId = null)
         {
-            var query = _db.org_plants.AsQueryable();
+            var query = _db.org_plants.AsNoTracking().AsQueryable();
 
             // Only show user's plant for assignment
             if (userPlantId.HasValue)
@@ -67,7 +125,7 @@ namespace EMS.WebApp.Services
 
         public async Task<IEnumerable<OrgEmployeeCategory>> GetEmployeeCategoryListAsync(int? userPlantId = null)
         {
-            var query = _db.org_employee_categories.AsQueryable();
+            var query = _db.org_employee_categories.AsNoTracking().AsQueryable();
 
             // Optionally filter categories by plant if there's a relationship
             // For now, returning all categories - modify if categories are plant-specific
@@ -76,7 +134,7 @@ namespace EMS.WebApp.Services
 
         public async Task<List<HrEmployee>> ListAsync(int? userPlantId = null)
         {
-            var query = _db.HrEmployees.AsQueryable();
+            var query = _db.HrEmployees.AsNoTracking().AsQueryable();
 
             // Plant-wise filtering
             if (userPlantId.HasValue)
@@ -91,7 +149,7 @@ namespace EMS.WebApp.Services
 
         public async Task<HrEmployee> GetByIdAsync(int id, int? userPlantId = null)
         {
-            var query = _db.HrEmployees.AsQueryable();
+            var query = _db.HrEmployees.AsNoTracking().AsQueryable();
 
             // Plant-wise filtering
             if (userPlantId.HasValue)
@@ -184,7 +242,11 @@ namespace EMS.WebApp.Services
         // NEW: Helper methods for plant-based operations
         public async Task<int?> GetUserPlantIdAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantIdAsync(userName);
+
             var user = await _db.SysUsers
+                .AsNoTracking()
                 .FirstOrDefaultAsync(u => (u.adid == userName || u.email == userName || u.full_name == userName) && u.is_active);
 
             return user?.plant_id;

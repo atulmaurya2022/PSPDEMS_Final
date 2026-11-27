@@ -1,0 +1,129 @@
+/* ==========================================================================
+   Medical Examination Results and Medical Examination Approval
+   Loaded after diagnosis.css, which supplies the shared look (.diag-page).
+   ========================================================================== */
+
+/* ---------- Search and filter rows ---------- */
+.exam-page .exam-search > .form-control {
+    flex: 1 1 220px;
+    width: auto;
+}
+
+.exam-page .exam-actions-row .btn,
+.exam-page .exam-search .btn {
+    white-space: nowrap;
+}
+
+/* ---------- Status filter chips ---------- */
+.exam-page .status-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+    .exam-page .status-filters .form-label {
+        margin: 0 !important;
+    }
+
+.exam-page .btn.btn-outline-warning,
+.exam-page .btn.btn-outline-success {
+    background: #ffffff !important;
+}
+
+.exam-page .btn.btn-outline-warning {
+    border-color: #fcd34d !important;
+    color: #92400e !important;
+}
+
+.exam-page .btn.btn-outline-success {
+    border-color: #86efac !important;
+    color: #166534 !important;
+}
+
+/* The selected filter is filled, whichever colour it is */
+.exam-page .btn.status-filter.active {
+    background: var(--diag-navy) !important;
+    border-color: var(--diag-navy) !important;
+    color: #ffffff !important;
+}
+
+/* ---------- Tables ---------- */
+.exam-page .exam-results-scroll {
+    max-height: 600px;
+    overflow-y: auto !important;
+}
+
+    .exam-page .exam-results-scroll thead th {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+.exam-page #resultsTable {
+    min-width: 980px;
+}
+
+    .exam-page #resultsTable td:last-child {
+        white-space: nowrap;
+    }
+
+.exam-page #approvalGridContainer .table {
+    min-width: 900px;
+}
+
+.exam-page #approvalGridContainer th:first-child,
+.exam-page #approvalGridContainer td:first-child {
+    width: 48px;
+    text-align: center;
+}
+
+/* Rows are highlighted by the grid script on hover */
+.exam-page #approvalGridContainer tbody tr.table-active > td {
+    background-color: #eef4fb;
+    --bs-table-bg: #eef4fb;
+}
+
+/* ---------- Read-only details ---------- */
+.exam-page .form-control-plaintext,
+.exam-page .exam-details p {
+    margin: 0;
+    padding: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--diag-text);
+    overflow-wrap: anywhere;
+}
+
+.exam-page .exam-details p.exam-note {
+    font-weight: 400;
+    background: var(--diag-surface);
+    border: 1px solid var(--diag-border);
+    border-radius: var(--diag-radius);
+    padding: 10px 12px;
+}
+
+.exam-page .exam-section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--diag-text);
+    border-bottom: 1px solid var(--diag-border);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+}
+
+.exam-page #actionHelp {
+    font-size: 12.5px;
+}
+
+@media (max-width: 576px) {
+    .exam-page .exam-actions-row .btn {
+        flex: 1 1 100%;
+    }
+}
+
+/* "Some rows selected" state of the header checkbox */
+.exam-page .form-check-input:indeterminate {
+    background-color: var(--diag-navy);
+    border-color: var(--diag-navy);
+}

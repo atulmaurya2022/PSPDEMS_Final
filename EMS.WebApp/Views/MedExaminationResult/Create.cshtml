@@ -4,7 +4,35 @@
     ViewData["Title"] = "Medical Examination Result";
 }
 
+<link href="~/css/master-common.css" rel="stylesheet" />
+<link href="~/css/diagnosis.css" rel="stylesheet" asp-append-version="true" />
+<link href="~/css/medexam.css" rel="stylesheet" asp-append-version="true" />
+
+<div class="master-container diag-page exam-page">
 <div id="alertContainer"></div>
+<div class="master-header">
+    <div class="d-flex justify-content-between align-items-start">
+        <div class="flex-grow-1">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb breadcrumb-master">
+                    <li class="breadcrumb-item">Home</li>
+                    <li class="breadcrumb-item"><a href="@Url.Action("Index", "MedExaminationResult")">Medical Examination Results</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">New</li>
+                </ol>
+            </nav>
+            <h1 class="master-title">
+                <i class="bi bi-clipboard2-plus"></i>
+                New Medical Examination Result
+            </h1>
+        </div>
+        <div>
+            <a href="@Url.Action("Index", "MedExaminationResult")" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to List
+            </a>
+        </div>
+    </div>
+</div>
+
 
 <!-- Plant Information Display -->
 @* <div class="row mb-3">
@@ -16,14 +44,18 @@
 </div> *@
 
 <!-- Employee Search Section -->
-<div class="row align-items-end mb-3">
-    <div class="col-md-4">
-        <label for="empIdInput" class="form-label">Emp No.</label>
-        <input type="text" class="form-control" id="empIdInput" autocomplete="off" placeholder="Enter Employee ID" />
-    </div>
+<div class="master-card mb-3">
+    <div class="card-body p-3">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-sm-6 col-md-4">
+                <label for="empIdInput" class="form-label">Emp No.</label>
+                <input type="text" class="form-control" id="empIdInput" autocomplete="off" placeholder="Enter Employee ID" />
+            </div>
 
-    <div class="col-auto">
-        <button class="btn btn-primary" id="loadBtn" style="margin-top: 32px;">Go</button>
+            <div class="col-auto">
+                <button class="btn btn-primary" id="loadBtn">Go</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -31,6 +63,8 @@
 <div id="medExamResultContainer">
     <!-- Partial view will be injected here -->
 </div>
+</div> <!-- End master-container -->
+
 
 @section Scripts {
     <script src="~/js/jquery-ui.min.js"></script>
@@ -286,93 +320,3 @@
         });
     </script>
 }
-
-<style>
-    /* Custom styles for the medical examination result page */
-    .glass {
-        --glass-bg: rgba(255, 255, 255, 0.30) !important;
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .form-control:focus, .form-select:focus {
-        border-color: #0d6efd;
-        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
-    }
-
-    .btn-primary:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 8px rgba(13, 110, 253, 0.3);
-        transition: all 0.2s ease;
-    }
-
-    .alert {
-        border: none;
-        border-radius: 8px;
-    }
-
-    #empIdInput {
-        border-radius: 6px;
-    }
-
-    #loadBtn {
-        border-radius: 6px;
-        min-width: 80px;
-    }
-
-    /* Autocomplete styling */
-    .ui-autocomplete {
-        z-index: 1051;
-        max-height: 200px;
-        overflow-y: auto;
-        border-radius: 6px;
-        border: 1px solid #dee2e6;
-        background: white;
-        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
-    }
-
-    .ui-menu-item {
-        padding: 8px 12px;
-        border-bottom: 1px solid #f8f9fa;
-    }
-
-        .ui-menu-item:last-child {
-            border-bottom: none;
-        }
-
-    .ui-state-active {
-        background-color: #e7f1ff;
-        color: #0d6efd;
-        border: none;
-    }
-
-    /* Loading animation */
-    .loading {
-        position: relative;
-    }
-
-        .loading::after {
-            content: '';
-            position: absolute;
-            width: 16px;
-            height: 16px;
-            margin: auto;
-            border: 2px solid transparent;
-            border-top-color: #ffffff;
-            border-radius: 50%;
-            animation: button-loading-spinner 1s ease infinite;
-            right: 8px;
-            top: 50%;
-            transform: translateY(-50%);
-        }
-
-    @@keyframes button-loading-spinner {
-        from {
-            transform: translateY(-50%) rotate(0turn);
-        }
-
-        to {
-            transform: translateY(-50%) rotate(1turn);
-        }
-    }
-</style>

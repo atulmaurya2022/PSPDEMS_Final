@@ -92,7 +92,7 @@
             </div>
             <div class="col-md-6">
                 <label asp-for="description" class="form-label form-label-master">
-                    @Html.DisplayNameFor(m => m.description)
+                    Description
                 </label>
                 <textarea asp-for="description" class="form-control form-control-master" rows="3" id="descriptionInput" maxlength="500" placeholder="Enter hospital description"></textarea>
                 <div class="char-counter-container">
@@ -172,7 +172,7 @@
         <div class="row mb-4">
             <div class="col-md-6">
                 <label asp-for="contact_person_name" class="form-label form-label-master">
-                    @Html.DisplayNameFor(m => m.contact_person_name)
+                    Contact Person Name
                 </label>
                 <input asp-for="contact_person_name" class="form-control form-control-master" id="contactPersonInput" maxlength="100" placeholder="Enter contact person name" />
                 <div class="char-counter-container">
@@ -182,7 +182,7 @@
             </div>
             <div class="col-md-6">
                 <label asp-for="contact_person_email_id" class="form-label form-label-master">
-                    @Html.DisplayNameFor(m => m.contact_person_email_id)
+                    Contact Person Email
                 </label>
                 <input asp-for="contact_person_email_id" type="email" class="form-control form-control-master" id="contactEmailInput" maxlength="100" placeholder="Enter email address" />
                 <div class="char-counter-container">
@@ -195,28 +195,28 @@
         <div class="row mb-4">
             <div class="col-md-3">
                 <label asp-for="mobile_number_1" class="form-label form-label-master">
-                    @Html.DisplayNameFor(m => m.mobile_number_1)
+                    Mobile Number 1
                 </label>
                 <input asp-for="mobile_number_1" type="tel" class="form-control form-control-master" id="mobile1Input" maxlength="10" placeholder="10-digit mobile" />
                 <span asp-validation-for="mobile_number_1" class="field-validation-error" id="mobile1Validation"></span>
             </div>
             <div class="col-md-3">
                 <label asp-for="mobile_number_2" class="form-label form-label-master">
-                    @Html.DisplayNameFor(m => m.mobile_number_2)
+                    Mobile Number 2
                 </label>
                 <input asp-for="mobile_number_2" type="tel" class="form-control form-control-master" id="mobile2Input" maxlength="10" placeholder="10-digit mobile" />
                 <span asp-validation-for="mobile_number_2" class="field-validation-error" id="mobile2Validation"></span>
             </div>
             <div class="col-md-3">
                 <label asp-for="phone_number_1" class="form-label form-label-master">
-                    @Html.DisplayNameFor(m => m.phone_number_1)
+                    Phone Number 1
                 </label>
                 <input asp-for="phone_number_1" type="tel" class="form-control form-control-master" id="phone1Input" maxlength="11" placeholder="10-11 digit phone" />
                 <span asp-validation-for="phone_number_1" class="field-validation-error" id="phone1Validation"></span>
             </div>
             <div class="col-md-3">
                 <label asp-for="phone_number_2" class="form-label form-label-master">
-                    @Html.DisplayNameFor(m => m.phone_number_2)
+                    Phone Number 2
                 </label>
                 <input asp-for="phone_number_2" type="tel" class="form-control form-control-master" id="phone2Input" maxlength="11" placeholder="10-11 digit phone" />
                 <span asp-validation-for="phone_number_2" class="field-validation-error" id="phone2Validation"></span>

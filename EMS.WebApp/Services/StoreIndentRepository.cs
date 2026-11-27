@@ -10,7 +10,13 @@ namespace EMS.WebApp.Services
     {
         private readonly ApplicationDbContext _db;
 
-        public StoreIndentRepository(ApplicationDbContext db) => _db = db;
+        private readonly IUserPlantService? _userPlantService;
+
+        public StoreIndentRepository(ApplicationDbContext db, IUserPlantService? userPlantService = null)
+        {
+            _db = db;
+            _userPlantService = userPlantService;
+        }
 
         public async Task<IEnumerable<StoreIndent>> ListAsync(string currentUser = null, int? userPlantId = null)
         {
@@ -316,6 +322,9 @@ namespace EMS.WebApp.Services
 
 
 
+            var transaction = _db.Database.IsRelational() ? await _db.Database.BeginTransactionAsync() : null;
+            try
+            {
             // --- capture OLD store batches BEFORE delete ---
             var oldStoreBatches = await _db.StoreIndentBatches
                 .Where(x => x.IndentItemId == indentItemId)
@@ -431,6 +440,13 @@ namespace EMS.WebApp.Services
 
 
 
+                if (transaction != null) await transaction.CommitAsync();
+            }
+            catch
+            {
+                if (transaction != null) await transaction.RollbackAsync();
+                throw;
+            }
         }
 
         public async Task<StoreIndentBatch?> GetStoreBatchByBatchNoAndMedicineAsync(string batchNo, int medItemId, int? userPlantId = null)
@@ -580,7 +596,11 @@ namespace EMS.WebApp.Services
         // New helper methods for plant-based operations
         public async Task<int?> GetUserPlantIdAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantIdAsync(userName);
+
             var user = await _db.SysUsers
+                .AsNoTracking()
                 .FirstOrDefaultAsync(u => (u.adid == userName || u.email == userName || u.full_name == userName) && u.is_active);
 
             return user?.plant_id;

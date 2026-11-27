@@ -60,10 +60,10 @@ namespace EMS.WebApp.Services.Reports
                                 emp.emp_uid
                             };
 
-            var presRows = await presRowsQuery.ToListAsync();
+            // Group Doctor Diagnosis by department directly on database
 
             // Group Doctor Diagnosis by department
-            var list = presRows
+            var list = await presRowsQuery
                 .GroupBy(r => new { r.dept_id, r.dept_name, r.DiseaseId })
                 .Select(g => new DiagnosisCensusCountDto
                 {
@@ -73,7 +73,7 @@ namespace EMS.WebApp.Services.Reports
                     DiseaseName = "",
                     Count = g.LongCount()
                 })
-                .ToList();
+                .ToListAsync();
 
             // Map disease names
             var diseaseMap = await _db.MedDiseases
@@ -171,10 +171,10 @@ namespace EMS.WebApp.Services.Reports
                                 dd.DiseaseId
                             };
 
-            var rows = await rowsQuery.ToListAsync();
+            // Execute group and count directly on the database query
 
             // Visit-count basis for Other Diagnosis
-            var list = rows
+            var list = await rowsQuery
                 .GroupBy(r => r.DiseaseId)
                 .Select(g => new DiagnosisCensusCountDto
                 {
@@ -184,7 +184,7 @@ namespace EMS.WebApp.Services.Reports
                     DiseaseName = "",
                     Count = g.LongCount()
                 })
-                .ToList();
+                .ToListAsync();
 
             var diseaseMap = await _db.MedDiseases
                                       .Select(d => new { d.DiseaseId, d.DiseaseName })
@@ -257,9 +257,9 @@ namespace EMS.WebApp.Services.Reports
                                 dd.DiseaseId
                             };
 
-            var rows = await rowsQuery.ToListAsync();
+            // Execute group and count directly on the database query
 
-            var list = rows
+            var list = await rowsQuery
                 .GroupBy(r => r.DiseaseId)
                 .Select(g => new DiagnosisCensusCountDto
                 {
@@ -269,7 +269,7 @@ namespace EMS.WebApp.Services.Reports
                     DiseaseName = "",
                     Count = g.LongCount()
                 })
-                .ToList();
+                .ToListAsync();
 
             var diseaseMap = await _db.MedDiseases
                                       .Select(d => new { d.DiseaseId, d.DiseaseName })
@@ -346,10 +346,10 @@ namespace EMS.WebApp.Services.Reports
                                 pd.DiseaseId
                             };
 
-            var rows = await rowsQuery.ToListAsync();
+            // Execute group and count directly on the database query
 
             // Visit-count basis (every diagnosis record counts, no distinct) per confirmed requirement.
-            var list = rows
+            var list = await rowsQuery
                 .GroupBy(r => r.DiseaseId)
                 .Select(g => new DiagnosisCensusCountDto
                 {
@@ -359,7 +359,7 @@ namespace EMS.WebApp.Services.Reports
                     DiseaseName = "",
                     Count = g.LongCount()
                 })
-                .ToList();
+                .ToListAsync();
 
             var diseaseMap = await _db.MedDiseases
                                       .Select(d => new { d.DiseaseId, d.DiseaseName })

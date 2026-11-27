@@ -111,55 +111,48 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 document.addEventListener('DOMContentLoaded', function () {
-    const userData = {
-        name: '@userName', // Use existing Razor variable
-        employeeId: 'EMP',
-        designation: 'Senior ',
-        plant: 'Plant'
-    };
+    // User info is rendered server-side in _Layout.cshtml.
+    // Fallback to fetchUserData only if server rendering was not present.
+    const userNameEl = document.getElementById('userName');
+    if (userNameEl && (!userNameEl.textContent || userNameEl.textContent.trim() === '')) {
+        fetchUserData().then(userData => {
+            if (userData) updateUserInfo(userData);
+        });
+    }
+});
 
+function updateUserInfo(data) {
+    if (!data) return;
 
-    fetchUserData().then(userData => {
-        updateUserInfo(userData);
-    });
-
-    function updateUserInfo(data) {
-        if (!data) return;
-
-        // Update user initial
-        const userInitialEl = document.getElementById('userInitial');
-        if (userInitialEl) {
-            const initial = data.fullName ? data.fullName.charAt(0).toUpperCase() : 'U';
-            userInitialEl.textContent = initial;
-        }
-
-        // Determine display role based on plant
-        let displayRole = data.roleName || '';
-        const plantName = data.plantName || '';
-        const isTribeniPlant = plantName.toLowerCase() === 'tribeni';
-
-        // Replace Compounder with Pharmacist for Tribeni plant
-        if (isTribeniPlant && displayRole.toLowerCase().includes('compounder')) {
-            displayRole = displayRole.replace(/compounder/gi, 'Pharmacist');
-        }
-
-        const userNameEl = document.getElementById('userName');
-        if (userNameEl) userNameEl.textContent = data.fullName || '';
-
-        const userEmpIdEl = document.getElementById('userEmpId');
-        if (userEmpIdEl) userEmpIdEl.textContent = data.adid || '';
-
-        const userDesignationEl = document.getElementById('userDesignation');
-        if (userDesignationEl) userDesignationEl.textContent = displayRole;
-
-        const userPlantEl = document.getElementById('userPlant');
-        if (userPlantEl) userPlantEl.textContent = data.plantName || '';
+    // Update user initial
+    const userInitialEl = document.getElementById('userInitial');
+    if (userInitialEl) {
+        const initial = data.fullName ? data.fullName.charAt(0).toUpperCase() : 'U';
+        userInitialEl.textContent = initial;
     }
 
-    updateUserInfo(userData);
+    // Determine display role based on plant
+    let displayRole = data.roleName || '';
+    const plantName = data.plantName || '';
+    const isTribeniPlant = plantName.toLowerCase() === 'tribeni';
 
+    // Replace Compounder with Pharmacist for Tribeni plant
+    if (isTribeniPlant && displayRole.toLowerCase().includes('compounder')) {
+        displayRole = displayRole.replace(/compounder/gi, 'Pharmacist');
+    }
 
-});
+    const userNameEl = document.getElementById('userName');
+    if (userNameEl) userNameEl.textContent = data.fullName || '';
+
+    const userEmpIdEl = document.getElementById('userEmpId');
+    if (userEmpIdEl) userEmpIdEl.textContent = data.adid || '';
+
+    const userDesignationEl = document.getElementById('userDesignation');
+    if (userDesignationEl) userDesignationEl.textContent = displayRole;
+
+    const userPlantEl = document.getElementById('userPlant');
+    if (userPlantEl) userPlantEl.textContent = data.plantName || '';
+}
 
 // Function to fetch user data from backend (example)
 async function fetchUserData() {

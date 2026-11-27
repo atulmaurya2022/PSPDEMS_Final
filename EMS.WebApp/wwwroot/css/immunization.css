@@ -1,0 +1,127 @@
+/* ==========================================================================
+   Employee Immunization
+   Loaded after diagnosis.css, which supplies the shared look (.diag-page).
+   Only the things specific to this screen live here.
+   ========================================================================== */
+
+.immun-page .immun-record-title {
+    overflow-wrap: anywhere;
+}
+
+/* Search row: buttons sit on the same baseline as the fields */
+.immun-page #searchSection .btn {
+    white-space: nowrap;
+}
+
+/* ---------- Read-only details ---------- */
+.immun-page .form-control-plaintext {
+    padding: 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--diag-text);
+    overflow-wrap: anywhere;
+}
+
+.immun-page .view-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+    margin-bottom: 2px;
+}
+
+.immun-page .view-value {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--diag-text);
+    padding: 2px 0 6px;
+    border-bottom: 1px solid var(--diag-border);
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Dose entry ---------- */
+/* Labels keep one height whether or not the DONE / NEXT badge is showing */
+.immun-page .dose-label {
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    min-height: 22px;
+}
+
+    .immun-page .dose-label .badge {
+        font-size: 10.5px;
+        line-height: 1.2;
+    }
+
+.immun-page .form-control.next-dose-highlight {
+    border: 2px solid var(--diag-navy) !important;
+    box-shadow: 0 0 0 3px rgba(6, 47, 98, 0.15) !important;
+}
+
+/* ---------- Record tables ---------- */
+.immun-page .immun-history-table {
+    min-width: 1100px;
+}
+
+/* ---------- All records list (DataTables) ---------- */
+.immun-page #allRecordsTableContainer .table-responsive {
+    border: 0 !important;
+    overflow-x: visible !important;
+}
+
+.immun-page #allRecordsTableContainer .dt-container {
+    font-size: 13.5px;
+}
+
+.immun-page #allRecordsTableContainer .dt-search input,
+.immun-page #allRecordsTableContainer .dt-length select {
+    height: var(--diag-control-height);
+    font-size: 14px;
+    border: 1px solid var(--diag-border-strong);
+    border-radius: var(--diag-radius);
+}
+
+.immun-page #allRecordsTableContainer .dt-length select {
+    width: auto;
+    min-width: 76px;
+    display: inline-block;
+    margin: 0 6px;
+}
+
+.immun-page #allRecordsTable {
+    width: 100% !important;
+    border: 1px solid var(--diag-border);
+}
+
+.immun-page #allRecordsTable td:last-child {
+    white-space: nowrap;
+}
+
+@media (max-width: 576px) {
+    .immun-page #searchSection .btn {
+        width: 100%;
+    }
+
+    .immun-page #searchSection .col-auto {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+/* site.css makes search boxes borderless and transparent; make this one visible */
+.immun-page #allRecordsTableContainer .dt-search input[type="search"].form-control {
+    background: #ffffff !important;
+    border: 1px solid var(--diag-border-strong) !important;
+    border-radius: var(--diag-radius) !important;
+    padding-left: 12px !important;
+    margin-left: 8px;
+}
+
+.immun-page #allRecordsTableContainer .dt-paging .pagination {
+    --bs-pagination-color: var(--diag-navy);
+    --bs-pagination-active-bg: var(--diag-navy);
+    --bs-pagination-active-border-color: var(--diag-navy);
+}
+
+.immun-page .dose-label {
+    height: 22px;
+}

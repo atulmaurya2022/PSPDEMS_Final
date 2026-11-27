@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace EMS.WebApp.Services
@@ -6,7 +6,13 @@ namespace EMS.WebApp.Services
     public class SysUserRepository : ISysUserRepository
     {
         private readonly ApplicationDbContext _db;
-        public SysUserRepository(ApplicationDbContext db) => _db = db;
+        private readonly IUserPlantService? _userPlantService;
+
+        public SysUserRepository(ApplicationDbContext db, IUserPlantService? userPlantService = null)
+        {
+            _db = db;
+            _userPlantService = userPlantService;
+        }
 
         public async Task<IEnumerable<SysUser>> ListWithBaseAsync()
         {
@@ -40,14 +46,14 @@ namespace EMS.WebApp.Services
 
         public async Task<IEnumerable<OrgPlant>> GetPlantListAsync()
         {
-            return await _db.org_plants.ToListAsync();
+            return await _db.org_plants.AsNoTracking().ToListAsync();
         }
 
         public async Task<List<SysUser>> ListAsync() =>
-          await _db.SysUsers.ToListAsync();
+          await _db.SysUsers.AsNoTracking().ToListAsync();
 
         public async Task<List<SysUser>> ListByPlantAsync(int plantId) =>
-          await _db.SysUsers.Where(u => u.plant_id == plantId).ToListAsync();
+          await _db.SysUsers.AsNoTracking().Where(u => u.plant_id == plantId).ToListAsync();
 
         public async Task<SysUser> GetByIdAsync(int id) =>
           await _db.SysUsers.FindAsync(id);
@@ -145,6 +151,9 @@ namespace EMS.WebApp.Services
 
         public async Task<int?> GetUserPlantIdAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantIdAsync(userName);
+
             var user = await _db.SysUsers
                 .FirstOrDefaultAsync(u => u.adid == userName && u.is_active);
 

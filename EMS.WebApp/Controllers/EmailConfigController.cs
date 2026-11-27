@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Services;
+using EMS.WebApp.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 
 namespace EMS.WebApp.Controllers
 {
+    [Authorize]
     public class EmailConfigController : Controller
     {
         private readonly ApplicationDbContext _db;
@@ -123,7 +124,11 @@ namespace EMS.WebApp.Controllers
         {
             // legacy pattern: single row config (take first)
             var cfg = _db.Configurations.AsNoTracking().OrderBy(x => x.UID).FirstOrDefault();
-            
+            if (cfg != null && !string.IsNullOrEmpty(cfg.Config_SmtpPassword))
+            {
+                // Mask the password so plaintext credentials are never leaked over JSON
+                cfg.Config_SmtpPassword = "********";
+            }
             return Json(cfg);
         }
 
@@ -144,7 +149,10 @@ namespace EMS.WebApp.Controllers
             cfg.Config_SmtpHost = model.Config_SmtpHost?.Trim();
             cfg.Config_SmtpPort = model.Config_SmtpPort?.Trim();
             cfg.Config_SmtpUsername = model.Config_SmtpUsername?.Trim();
-            cfg.Config_SmtpPassword = model.Config_SmtpPassword; // keep as-is (may be empty)
+            if (!string.IsNullOrEmpty(model.Config_SmtpPassword) && model.Config_SmtpPassword != "********")
+            {
+                cfg.Config_SmtpPassword = model.Config_SmtpPassword;
+            }
             cfg.Config_SmtpDisplayName = model.Config_SmtpDisplayName?.Trim();
 
 

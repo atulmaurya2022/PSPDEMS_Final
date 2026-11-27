@@ -1,9 +1,16 @@
 using EMS.WebApp.Configuration;
 using EMS.WebApp.Data;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Threading.Tasks;
 
 namespace EMS.WebApp.Services
 {
@@ -14,17 +21,20 @@ namespace EMS.WebApp.Services
         private readonly AuditSettings _auditSettings;
         private readonly JsonSerializerOptions _jsonOptions;
         private readonly ILogger<AuditService> _logger;
+        private readonly IAuditQueue _auditQueue;
 
         public AuditService(
             ApplicationDbContext context,
             IHttpContextAccessor httpContextAccessor,
             IOptions<AuditSettings> auditSettings,
-            ILogger<AuditService> logger)
+            ILogger<AuditService> logger,
+            IAuditQueue auditQueue)
         {
             _context = context;
             _httpContextAccessor = httpContextAccessor;
             _auditSettings = auditSettings.Value;
             _logger = logger;
+            _auditQueue = auditQueue;
             _jsonOptions = new JsonSerializerOptions
             {
                 WriteIndented = true,
@@ -32,55 +42,6 @@ namespace EMS.WebApp.Services
                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase
             };
         }
-
-        //public async Task LogAsync(string tableName, string actionType, string recordId, object? oldValues, object? newValues, string? additionalInfo = null)
-        //{
-        //    try
-        //    {
-        //        // Check if audit logging is enabled
-        //        if (!_auditSettings.EnableAuditLog)
-        //            return;
-
-        //        // Check if table is excluded
-        //        if (_auditSettings.ExcludedTables.Contains(tableName, StringComparer.OrdinalIgnoreCase))
-        //            return;
-
-        //        // Check if view actions should be logged
-        //        if (actionType.ToUpper() == "VIEW" && !_auditSettings.LogViewActions)
-        //            return;
-
-        //        // Sanitize sensitive data
-        //        var sanitizedOldValues = SanitizeSensitiveData(oldValues);
-        //        var sanitizedNewValues = SanitizeSensitiveData(newValues);
-
-        //        var httpContext = _httpContextAccessor.HttpContext;
-        //        var user = httpContext?.User;
-
-        //        var auditLog = new SysAuditLog
-        //        {
-        //            TableName = tableName,
-        //            ActionType = actionType.ToUpper(),
-        //            RecordId = recordId,
-        //            OldValues = sanitizedOldValues != null ? JsonSerializer.Serialize(sanitizedOldValues, _jsonOptions) : null,
-        //            NewValues = sanitizedNewValues != null ? JsonSerializer.Serialize(sanitizedNewValues, _jsonOptions) : null,
-        //            UserName = GetCurrentUserName(),
-        //            UserId = user?.FindFirst("user_id")?.Value,
-        //            IpAddress = _auditSettings.EnableIPAddressLogging ? GetClientIpAddress() : null,
-        //            UserAgent = _auditSettings.EnableUserAgentLogging ? httpContext?.Request.Headers["User-Agent"].ToString() : null,
-        //            Timestamp = GetISTDateTime(),
-        //            ControllerAction = GetControllerAction(),
-        //            AdditionalInfo = additionalInfo
-        //        };
-
-        //        _context.SysAuditLogs.Add(auditLog);
-        //        await _context.SaveChangesAsync();
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Audit logging failed for table {TableName}, action {ActionType}, record {RecordId}",
-        //            tableName, actionType, recordId);
-        //    }
-        //}
 
         private object? SanitizeSensitiveData(object? data)
         {
@@ -147,6 +108,18 @@ namespace EMS.WebApp.Services
         {
             try
             {
+                // Check if audit logging is enabled
+                if (!_auditSettings.EnableAuditLog)
+                    return;
+
+                // Check if table is excluded
+                if (_auditSettings.ExcludedTables != null && _auditSettings.ExcludedTables.Contains(tableName, StringComparer.OrdinalIgnoreCase))
+                    return;
+
+                // Check if view actions should be logged
+                if (string.Equals(actionType, "VIEW", StringComparison.OrdinalIgnoreCase) && !_auditSettings.LogViewActions)
+                    return;
+
                 var httpContext = _httpContextAccessor.HttpContext;
                 var user = httpContext?.User;
 
@@ -162,15 +135,15 @@ namespace EMS.WebApp.Services
                     NewValues = sanitizedNew != null ? JsonSerializer.Serialize(sanitizedNew, _jsonOptions) : null,
                     UserName = GetCurrentUserName(),
                     UserId = user?.FindFirst("user_id")?.Value,
-                    IpAddress = GetClientIpAddress(),
-                    UserAgent = httpContext?.Request.Headers["User-Agent"].ToString(),
+                    IpAddress = _auditSettings.EnableIPAddressLogging ? GetClientIpAddress() : null,
+                    UserAgent = _auditSettings.EnableUserAgentLogging ? httpContext?.Request.Headers["User-Agent"].ToString() : null,
                     Timestamp = GetISTDateTime(),
                     ControllerAction = GetControllerAction(),
                     AdditionalInfo = additionalInfo
                 };
 
-                _context.SysAuditLogs.Add(auditLog);
-                await _context.SaveChangesAsync();
+                // Offload persistence to background channel queue (non-blocking)
+                await _auditQueue.QueueAuditLogAsync(auditLog);
             }
             catch (Exception ex)
             {
@@ -201,7 +174,7 @@ namespace EMS.WebApp.Services
 
         public async Task<IEnumerable<SysAuditLog>> GetAuditLogsAsync(string? tableName = null, string? actionType = null, DateTime? startDate = null, DateTime? endDate = null, int skip = 0, int take = 100)
         {
-            var query = _context.SysAuditLogs.AsQueryable();
+            var query = _context.SysAuditLogs.AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrEmpty(tableName))
                 query = query.Where(a => a.TableName == tableName);
@@ -224,7 +197,7 @@ namespace EMS.WebApp.Services
 
         public async Task<int> GetAuditLogsCountAsync(string? tableName = null, string? actionType = null, DateTime? startDate = null, DateTime? endDate = null)
         {
-            var query = _context.SysAuditLogs.AsQueryable();
+            var query = _context.SysAuditLogs.AsNoTracking().AsQueryable();
 
             if (!string.IsNullOrEmpty(tableName))
                 query = query.Where(a => a.TableName == tableName);

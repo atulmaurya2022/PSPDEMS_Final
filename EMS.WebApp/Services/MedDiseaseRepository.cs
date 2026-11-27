@@ -1,4 +1,4 @@
-﻿using EMS.WebApp.Data;
+using EMS.WebApp.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace EMS.WebApp.Services
@@ -6,11 +6,17 @@ namespace EMS.WebApp.Services
     public class MedDiseaseRepository : IMedDiseaseRepository
     {
         private readonly ApplicationDbContext _db;
-        public MedDiseaseRepository(ApplicationDbContext db) => _db = db;
+        private readonly IUserPlantService? _userPlantService;
+
+        public MedDiseaseRepository(ApplicationDbContext db, IUserPlantService? userPlantService = null)
+        {
+            _db = db;
+            _userPlantService = userPlantService;
+        }
 
         public async Task<List<MedDisease>> ListAsync(int? userPlantId = null)
         {
-            var query = _db.MedDiseases.AsQueryable();
+            var query = _db.MedDiseases.AsNoTracking().AsQueryable();
 
             // Plant-wise filtering
             if (userPlantId.HasValue)
@@ -26,7 +32,7 @@ namespace EMS.WebApp.Services
 
         public async Task<MedDisease> GetByIdAsync(int id, int? userPlantId = null)
         {
-            var query = _db.MedDiseases.AsQueryable();
+            var query = _db.MedDiseases.AsNoTracking().AsQueryable();
 
             // Plant-wise filtering
             if (userPlantId.HasValue)
@@ -73,7 +79,7 @@ namespace EMS.WebApp.Services
 
         public async Task DeleteAsync(int id, int? userPlantId = null)
         {
-            var query = _db.MedDiseases.AsQueryable();
+            var query = _db.MedDiseases.AsNoTracking().AsQueryable();
 
             // Plant-wise filtering
             if (userPlantId.HasValue)
@@ -113,6 +119,9 @@ namespace EMS.WebApp.Services
         // NEW: Helper methods for plant-based operations
         public async Task<int?> GetUserPlantIdAsync(string userName)
         {
+            if (_userPlantService != null)
+                return await _userPlantService.GetUserPlantIdAsync(userName);
+
             var user = await _db.SysUsers
                 .FirstOrDefaultAsync(u => (u.adid == userName || u.email == userName || u.full_name == userName) && u.is_active);
 
