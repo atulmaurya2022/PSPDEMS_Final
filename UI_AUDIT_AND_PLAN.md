@@ -1,6 +1,6 @@
 # EMS UI/UX Audit and Implementation Plan
 
-Date: 27 November 2026. Branch: DEV_3. Status: **approved with the recommendations. Phases 0 to 4 (security, foundation, navigation, sign-in and system pages, masters) are done; Phases 5 to 9 have not started.**
+Date: 27 November 2026. Branch: DEV_3. Status: **approved with the recommendations. Phases 0 to 9 are done. Release still depends on testing with real data (`RELEASE_CHECKLIST.md`) and on the open security items.**
 
 ## 1. How the audit was done
 
@@ -37,6 +37,8 @@ S1 to S4 come from reading the code. None was attempted against a running system
 Checks: 20 request-level checks passed against the real controllers with fake data services. The `AdminOnly` policy in that test was a copy of the one in `Program.cs`. Unit tests: 16 pass and 1 fails (`GenerateEncryptedDefaultConnectionString`), the same counts as before the change.
 
 **S5 (open, needs action): a database password is in Git history.** The last committed version of `TestEncryptionController.cs` contains it in plain text. No current file contains it. **Change that database password**; deleting it from the code does not remove it from history.
+
+**S6 (open): the data encryption key is committed.** It is in `appsettings.json` (`EncryptionSettings:Key`), and `Services/EncryptionService.cs` also has a built-in fallback key. Anyone with the repository and a copy of the database could decrypt the protected data. Move the key out of the repository (environment variable `ENCRYPTION_KEY` is already supported) and remove the fallback. Changing the key needs the existing data to be re-encrypted, so plan that before rotating it.
 
 ## 3. Main UI findings
 
@@ -154,6 +156,47 @@ Checks: 49 checks against the real account and error controllers with a fake use
 
 Checks with fake data: 800 layout and popup checks; all 16 Add forms send the save request with valid values; the 14 modules with a duplicate check send nothing when the server answers "exists". No real database save, edit or delete.
 
+### Phase 5 result (indents, expired medicine, health profile)
+
+- U3: indent lists no longer scroll the page sideways on phones; header controls stack.
+- Medicine grids: wider popups from 1200px, so all columns show on desktop; on smaller screens the grid scrolls inside the popup instead of squeezing fields.
+- U21: the character counter under Indent Type is hidden.
+- U10: blank icons fixed in Expired Medicine and Health Profile. `_PrintReport.cshtml` was not changed (it loads no icon library).
+- Health Profile restyled to match the approved Immunization screen; Reset and Cancel are now secondary buttons.
+- **Existing markup bug fixed:** Store Indent rows (other than Store Inventory) had a table cell nested inside another, adding an empty column and pushing the action text outside the table.
+- Scripts unchanged except icon names in Expired Medicine. IDs, field names, controls and column headers unchanged.
+- Noticed, not changed: the health form has the "RR" field twice.
+
+Checks with fake data: 95 screen states at 1920, 1366, 1280, 768 and 390px. Nothing was saved, approved, issued or printed.
+
+### Phase 6 result (dashboards)
+
+- U7: one tile, heading, table and popup style across Doctor, Compounder/Pharmacist, Store and Admin. New `wwwroot/css/dashboard.css` replaces each page's own style block.
+- Tiles are two across on phones and consistent in height. Doctor changes from pastel fills to the same accent-bordered tiles as the others.
+- **Existing bug fixed: no tile popup opened on the Doctor dashboard** (`getDateRange is not defined`). One line added.
+- Scripts otherwise unchanged; IDs, links and click targets unchanged.
+- Noticed, not changed: dashboard tiles cannot be reached with the keyboard; on Doctor and Store, a failed detail load calls `showMessage`, which is not defined, so no message appears.
+
+Checks with fake figures at 1366, 768 and 390px: all 21 tile popups open; row click opens the detail popup.
+
+### Phase 7 result (16 report screens)
+
+- New `wwwroot/css/report-common.css`: one heading, filter panel and summary style; filters stack on phones; wide tables scroll inside their card. Near Expiry and Store Issue gained the same heading.
+- Views changed only by the stylesheet link (and the heading on those two). No script changes. Export is server-side and untouched.
+- **Existing print defects fixed:** wide tables lost their right-hand columns off the page (Store Indent lost Expiry, Status and Raised By); indent numbers, batch numbers and quantities printed unreadably small; the report title did not print.
+- With 12 sample rows, report printouts went from 2-4 pages to 1 (Store Inventory 2). Earlier phases had not changed printing.
+
+Checks with made-up data at 1366 and 390px, plus Chrome print output in landscape (all) and portrait (three widest). Not tested: other browsers, real printers, large result sets, export files.
+
+### Phase 8 result
+
+- U15: every visible field and button on the 71 scanned screens and popups now has an accessible name (before: 137 fields, 4 buttons). Most labels used `asp-for` while the field had a custom ID, so clicking them did nothing.
+- U16 corrected: only **one** view loaded a script from the internet, not five (the other four lines were commented out). It now uses the local copy.
+- U10: remaining blank icons fixed.
+- J1 fixed: Medical Examination Approval and Edit no longer fail with `$ is not defined`. Ctrl+A and Escape on the approval grid are ignored while typing or when a popup is open.
+- J2 fixed: the Immunization page no longer throws on load.
+- Audit Log, Email Config and the encryption utility use the shared page frame. The nearly invisible action label in Entity History is fixed.
+
 ## 6. Decisions needed
 
 1. **Security (Phase 0):** fix now, separately, or leave to another owner?
@@ -168,3 +211,50 @@ Checks with fake data: 800 layout and popup checks; all 16 Add forms send the sa
 
 - Only Chrome has been used. Other browsers need checking.
 - Create, edit, delete, approve, export and print cannot be confirmed without a database and signed-in users.
+
+## 8. Final report
+
+### Verification (Phase 9)
+
+- 60 pages at 1366, 768 and 390px, and 57 popups at 1366 and 390px: 294 checks, no problems (sideways overflow, script errors, blank icons, unnamed fields, missing navigation, failed pages, external requests).
+- 119 views compared with the code from before this work: no field, button or table column was removed. One view was deleted on purpose (the password session-override page). The old placeholder side menu was replaced. Some headings and two login-page IDs differ, but they had already changed in the working copy before this work reached them.
+- Build succeeds. Unit tests: 16 pass, 1 fails (`GenerateEncryptedDefaultConnectionString`), the same counts as at the start. The tests do not cover the screens.
+- Found and fixed in this phase: read-only fields in Edit and View popups had no accessible name; changed `site.css`, `master-common.css` and `site.js` were linked without a version stamp, so browsers could have kept old copies for up to a year.
+
+### What changed in behaviour, not only appearance
+
+| Area | Change |
+|---|---|
+| Sign-in | Password sign-in removed; report requires sign-in; encryption utility for administrators only, no URL input |
+| Navigation | Side menu below 1200px |
+| Error pages | Crash page now renders; "Go to Homepage" goes to a real page |
+| Masters | Add popups open clean with Save enabled; Save checks every field; Save no longer sticks disabled after the duplicate check; one search box; shorter button wording |
+| Indents | Extra empty column removed from some Store Indent rows |
+| Dashboards | Doctor tile popups work |
+| Medical Examination | Approval grid selection and shortcuts work on first load; shortcuts ignored while typing |
+| Reports | Printouts keep all columns and the title, in fewer pages |
+
+### Code touched outside views and styles
+
+Only the Phase 0 security items: `AccountController`, `AccountLoginRepository` and its interface, `TestEncryptionController`, `StoreCompounderSummaryReportController`, and the authorization policy in `Program.cs`. No database, Entity Framework or business-rule code was changed by this work.
+
+### Files changed
+
+New stylesheets in `wwwroot/css`: `app`, `diagnosis`, `immunization`, `medexam`, `system`, `dashboard`, `report-common`. New view: `Views/Shared/_SystemLayout.cshtml`. For the full list use `git log --stat` on `Testing_New_feature`. The first commit there (`8e47590`) also holds changes that were already in the working copy.
+
+### Still open
+
+| Item | Detail |
+|---|---|
+| Security | Database password in Git history; encryption key in the repository (S5, S6); this report is in the repository and describes them |
+| Security | Store Compounder Summary Report has no screen-level permission, only sign-in |
+| U13 | Browser `alert()` (144) and `confirm()` (34), left by agreement |
+| U14 | 22 views still carry their own style block |
+| U17 | 188 `console.log` / `console.debug` calls remain |
+| U19 | Unused `site - Copy.css`, `site_login.css`, `login.custom.css` remain |
+| Dashboards | Tiles cannot be reached by keyboard; a failed detail load on Doctor and Store shows no message |
+| Health Profile | The "RR" field appears twice |
+| Indents | Some hint text in narrow quantity fields is cut off |
+| Tests | One failing unit test, present before this work |
+| Not covered | Real data, real Windows authentication, browsers other than Chrome, real devices and printers, export files |
+
